@@ -1,5 +1,8 @@
 import pygame
 
+#importe la classe lieu 
+from lieu import Lieu 
+
 class Jeu:
 
     def __init__(self, nom):
@@ -73,6 +76,37 @@ class Jeu:
         y = 330
         self.button1 = pygame.Rect(x, y, largeur_button, hauteur_button)
         self.button2 = pygame.Rect(x, y + hauteur_button + 20, largeur_button, hauteur_button)
+
+
+        #-----------------JONATHAN----------------------
+        #création des quatres salles 
+        self.Lieu={
+            "joconde":Lieu(
+                "Salle de la Joconde",
+                "Le cadre vide nous montre que la tableau a été volé",
+                "images/salles/joconde.png",
+                self.largeur,
+                self.hauteur
+            ),
+
+            "galerie":Lieu(
+                "Gallerie d'art",
+                "Une galerie avec plusieurs peintures "
+                "images/salles/galerie.png",
+                self.largeur,
+                self.hauteur
+            ),
+
+            "statues":Lieu(
+                "Salles des statues",
+                "on y trouve dans ce lieu bien des sculptures",
+                "images/salles/statues.png",
+                self.largeur,
+                self.hauteur
+            ),
+        }
+#-------------------------JONATHAN-----------------------------
+
 
     def gerer_evenements(self):
         for event in pygame.event.get():
