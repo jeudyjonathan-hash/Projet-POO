@@ -3,6 +3,9 @@ import pygame
 #importe la classe lieu 
 from lieu import Lieu 
 
+#importe la classe détective 
+from detective import Detective
+
 class Jeu:
 
     def __init__(self, nom):
@@ -19,7 +22,7 @@ class Jeu:
         # les images (après la fenêtre, à cause de .convert())
         self.image_fond = pygame.image.load("images/menu.png").convert()
         self.image_fond = pygame.transform.scale(self.image_fond, (self.largeur, self.hauteur))
-        self.image_intro = pygame.image.load("images/image_intro.png").convert()
+        self.image_intro = self.image_fond
         self.image_intro = pygame.transform.scale(self.image_intro, (self.largeur, self.hauteur))
 
         # les polices
@@ -91,7 +94,7 @@ class Jeu:
 
             "galerie":Lieu(
                 "Gallerie d'art",
-                "Une galerie avec plusieurs peintures "
+                "Une galerie avec plusieurs peintures ",
                 "images/salles/galerie.png",
                 self.largeur,
                 self.hauteur
@@ -104,7 +107,58 @@ class Jeu:
                 self.largeur,
                 self.hauteur
             ),
+
+            "local":Lieu(
+                "Local technique",
+                "on y retrouve tout le materiel electrique",
+                "images/salles/local.png",
+                self.largeur,
+                self.hauteur
+            )
+            
         }
+
+        #on va ajouter une zone de passage
+        #la zone du bas utilise par toutes les salles 
+       
+        self.passage_bas = pygame.Rect(
+            self.largeur//2-60,
+            self.hauteur-100,
+            120,
+            100
+        )
+        
+        #zone de droite utilise par la galerie 
+        self.passage_droite=pygame.Rect(
+            self.largeur-100,
+            self.hauteur//2-60,
+            100,
+            120
+
+        )
+
+        #zone de gauche utilise par la galerie 
+        self.passage_gauche=pygame.Rect(
+            0,
+            self.hauteur//2-60,
+            100,
+            120
+        )
+
+
+        
+
+        #selectionne une sale parmi celles du dictionnaires self.Lieu 
+        self.lieu_actuel= self.Lieu["joconde"]
+
+        #crée le detective apres l'ouverture de la fenetre 
+        self.detective=Detective(
+            "Le Detective",
+            450,
+            400,
+            "Un detective en quête de vérité",
+            27
+                    )
 #-------------------------JONATHAN-----------------------------
 
 
@@ -134,6 +188,14 @@ class Jeu:
                             self.compteur_intro = 0
                         else:
                             self.compteur_intro = (numero_actuel + 1) * self.duree_ecran
+                
+                elif self.etat =="jeu":
+                    #change de salle quand on appuie sur la touche a 
+                    if event.key == pygame.K_a:
+                        self.changer_de_salle()
+
+
+
 
     def mettre_a_jour(self):
         # pendant l'intro, le compteur compte les images (60 par seconde)
@@ -143,6 +205,115 @@ class Jeu:
             if self.compteur_intro > self.duree_intro * 60:
                 self.etat = "jeu"
                 self.compteur_intro = 0
+
+        #---------------JONATHAN--------------------------
+        #pour avoir uniquement les deplacements pendant la partie 
+        elif self.etat=="jeu":
+        
+            #recupere les touches sur lesquels on appuie 
+            touches=pygame.key.get_pressed()
+
+            #aucune détection au début
+            dx=0
+            dy=0
+
+            #deplacement vers la gauche et la droite
+            if touches[pygame.K_LEFT]:
+                dx -= 1
+            if touches[pygame.K_RIGHT]:
+                dx += 1
+        
+            #deplacement vers la haut et le bas
+            if touches[pygame.K_UP]:
+                dy -= 1
+            if touches[pygame.K_DOWN]:
+                dy += 1
+        
+            #met à jour la position du detective
+            self.detective.deplacer(dx,dy)
+
+            #on recupere les dimansions de l'image de notre detective 
+            largeur_detective=self.detective.image.get_width()
+            hauteur_detective=self.detective.image.get_height()
+
+            #on empeche le detective de depasser le bord gauche 
+            if self.detective.x<0:
+                self.detective.x=0
+
+            #on empeche le detective de depasser le bord droit 
+            if self.detective.x> self.largeur- largeur_detective:
+                self.detective.x= self.largeur - largeur_detective
+
+             #on empeche le detective de depasser le haut
+            if self.detective.y<0:
+                self.detective.y=0
+
+            #on empeche le detective de depasser le bas
+            if self.detective.y> self.hauteur- hauteur_detective:
+                self.detective.y= self.hauteur - hauteur_detective
+
+
+    def changer_de_salle(self):
+        #on met un rectangle à la position du detective 
+        rect_detective=self.detective.image.get_rect(
+            topleft=(self.detective.x, self.detective.y))
+
+
+        #aucune destination est prise tant qu'on ne touche pas une porte 
+        destination = None 
+        
+
+        #depuis la Joconde, la porte du bas mène à la galerie 
+        if self.lieu_actuel is self.Lieu["joconde"]:
+            if rect_detective.colliderect(self.passage_bas):
+                destination= "galerie"
+
+
+        #la galerie possède 3 sorties
+        elif self.lieu_actuel is self.Lieu["galerie"]:
+            #en bas, retour à la joconde 
+            if rect_detective.colliderect(self.passage_bas):
+                destination= "joconde"
+
+            #Porte de droite: salle des statues 
+            elif rect_detective.colliderect(self.passage_droite):
+                destination="statues"
+                
+            #porte de gauche: salle technique 
+            elif rect_detective.colliderect(self.passage_gauche):
+                destination="local"
+
+        #depuis statues, prendre la porte du bas ramene à la galerie 
+        elif self.lieu_actuel is self.Lieu["statues"]:
+            if rect_detective.colliderect(self.passage_bas):
+                destination="galerie"
+
+        #depuis le local, la porte du bas ramene à la galerie
+        elif self.lieu_actuel is self.Lieu["local"]:
+            if rect_detective.colliderect(self.passage_bas):
+                destination="galerie"
+
+        #on change de salle seulement si on trouve une destination
+        if destination is not None:
+            self.lieu_actuel=self.Lieu[destination]
+
+
+
+            #on centre le detective horizontalement dans la salle 
+            self.detective.x=(
+                self.largeur - self.detective.image.get_width()
+             )//2
+
+            #on met ses pied au dessus de la zone de passsage
+            self.detective.y=(
+                self.hauteur - self.detective.image.get_height()
+            )//2
+
+
+
+
+        #-----------------JONATHAN--------------------------
+
 
     def dessiner(self):
         self.ecran.blit(self.image_fond, (0, 0))  # le fond
@@ -211,9 +382,46 @@ class Jeu:
         surface_aide = self.police_petite.render("Entrée : continuer   Échap : passer l'intro", True, (180, 180, 180))
         self.ecran.blit(surface_aide, surface_aide.get_rect(center=(self.largeur // 2, self.hauteur - 40)))
 
+    #------------------------JONATHAN----------------------
     def dessiner_jeu(self):
-        # écran provisoire en attendant le vrai jeu
-        self.ecran.fill((255, 10, 0))
+        # affiche le décor de la salle actuelle
+        self.ecran.blit(self.lieu_actuel.image,(0,0))
+
+        #les salles ont une sortie en bas 
+        #le rectangle jaune sert à reperer la zone 
+        pygame.draw.rect(
+            self.ecran,
+            (255,220,0),
+            self.passage_bas,
+            3
+        )
+
+
+
+        #les portes à droites et à gauche n'existent que dans la galerie 
+        if self.lieu_actuel is self.Lieu["galerie"]:
+
+            #affiche la porte gauche qui mene au local 
+            pygame.draw.rect(
+                self.ecran,
+                (255,220,0),
+                self.passage_droite,
+                3
+            )
+
+            #porte de gauche qui mene au local 
+            pygame.draw.rect(
+                self.ecran,
+                (255,220,0),
+                self.passage_gauche,
+                3
+            )
+
+        #affiche le detective devant le decor 
+        self.detective.afficher(self.ecran)
+    
+
+    #---------------------JONATHAN----------------------------
 
     def lancer(self):
         while self.en_cours:
