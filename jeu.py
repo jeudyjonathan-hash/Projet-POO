@@ -1,4 +1,6 @@
+
 import os
+import math
 import pygame
 
 #importe la classe lieu 
@@ -9,6 +11,9 @@ from detective import Detective
 
 #importe la classe suspect
 from suspect import Suspect
+
+#les indices (fichier donnees_indices.py)
+from donnees_indices import creer_indices
 
 class Jeu:
 
@@ -270,6 +275,51 @@ class Jeu:
 
         }
 
+        #-------------------------INDICES-----------------------------
+
+        #les 12 indices du jeu et la liste des indices déjà trouvés (code -> indice)
+        self.indices = creer_indices()
+        self.carnet = {}
+
+        #nom de chaque salle, tel qu'écrit dans les indices
+        self.noms_lieux = {
+            "joconde": "Salle de la Joconde",
+            "galerie": "Galerie",
+            "statues": "Salle des statues",
+            "local": "Local technique"
+        }
+
+        #position cachée de chaque indice dans sa salle (x, y)
+        #pour changer un emplacement, modifie seulement les nombres ici
+        self.positions_indices = {
+            "I01": (470, 130),
+            "I04": (170, 540),
+            "I05": (700, 440),
+            "I03": (880, 210),
+            "I08": (120, 570),
+            "I10": (500, 170),
+            "I06": (170, 480),
+            "I09": (830, 150),
+            "I02": (140, 170),
+            "I07": (870, 520),
+            "I11": (890, 300),
+            "I12": (320, 530)
+        }
+
+        #difficulté : plus ces nombres sont petits, plus c'est difficile
+        self.rayon_trouver = 40    # il faut être juste sur l'indice pour le trouver
+        self.rayon_indice = 110    # en dessous, on sent qu'il y a quelque chose
+        self.attente_fouille = 0   # pause entre deux fouilles (en images)
+        self.afficher_positions = False  # touche H : montre les emplacements (pour les régler)
+
+        #message affiché quand on fouille
+        self.message_jeu = ""
+        self.compteur_message = 0
+
+        #l'indice affiché en grand quand on vient de le trouver
+        self.indice_affiche = None
+        self.icones = {}
+
 #-------------------------JONATHAN-----------------------------
 
 
@@ -304,6 +354,17 @@ class Jeu:
                     #change de salle quand on appuie sur la touche a 
                     if event.key == pygame.K_a:
                         self.changer_de_salle()
+                    #touche f : fouiller la salle
+                    elif event.key == pygame.K_f:
+                        self.fouiller()
+                    #touche h : montrer les emplacements des indices (réglage)
+                    elif event.key == pygame.K_h:
+                        self.afficher_positions = not self.afficher_positions
+
+                #quand un indice est affiché : Entrée, Espace ou Échap pour continuer
+                elif self.etat == "indice":
+                    if event.key == pygame.K_RETURN or event.key == pygame.K_SPACE or event.key == pygame.K_ESCAPE:
+                        self.etat = "jeu"
 
 
 
@@ -320,6 +381,12 @@ class Jeu:
         #---------------JONATHAN--------------------------
         #pour avoir uniquement les deplacements pendant la partie 
         elif self.etat=="jeu":
+
+            #le message de fouille disparait après quelques secondes
+            if self.compteur_message > 0:
+                self.compteur_message -= 1
+            if self.attente_fouille > 0:
+                self.attente_fouille -= 1
         
             #recupere les touches sur lesquels on appuie 
             touches=pygame.key.get_pressed()
@@ -436,6 +503,9 @@ class Jeu:
             self.dessiner_intro()
         elif self.etat == "jeu":
             self.dessiner_jeu()
+        elif self.etat == "indice":
+            self.dessiner_jeu()
+            self.dessiner_indice()
 
     def dessiner_menu(self):
         # position de la souris et couleurs des buttons (normale ou survol)
@@ -544,8 +614,166 @@ class Jeu:
 
         #affiche le detective devant le decor 
         self.detective.afficher(self.ecran)
+
+        #mode réglage : montre où sont les indices de la salle (touche H)
+        if self.afficher_positions:
+            nom_lieu = self.noms_lieux[cle_salle_actuelle]
+            for indice in self.indices:
+                if indice.getLieu() == nom_lieu:
+                    position = self.positions_indices[indice.getCode()]
+                    pygame.draw.circle(self.ecran, (0, 255, 0), position, self.rayon_trouver, 2)
+                    texte = self.police_petite.render(indice.getCode(), True, (0, 255, 0))
+                    self.ecran.blit(texte, (position[0] - 12, position[1] - 8))
+
+        #indication des touches
+        aide = "F : fouiller   A : changer de salle   Indices trouvés : " + str(len(self.carnet)) + "/" + str(len(self.indices))
+        self.ecran.blit(self.police_petite.render(aide, True, (255, 255, 255)), (20, 16))
+
+        #message de fouille
+        if self.compteur_message > 0:
+            fond = pygame.Surface((self.largeur - 80, 130))
+            fond.fill((0, 0, 0))
+            fond.set_alpha(210)
+            self.ecran.blit(fond, (40, self.hauteur - 170))
+            pygame.draw.rect(self.ecran, (255, 220, 0), (40, self.hauteur - 170, self.largeur - 80, 130), 2)
+            lignes = self.decouper(self.message_jeu, self.police_petite, self.largeur - 110)
+            for i in range(len(lignes)):
+                surface = self.police_petite.render(lignes[i], True, (255, 255, 255))
+                self.ecran.blit(surface, (55, self.hauteur - 155 + i * 26))
     
     #---------------------JONATHAN----------------------------
+
+    #---------------------FOUILLE DES INDICES----------------------
+
+    def decouper(self, texte, police, largeur):
+        #coupe un texte en lignes qui tiennent dans la largeur donnée
+        lignes = []
+        for paragraphe in texte.split("\n"):
+            mots = paragraphe.split(" ")
+            ligne = ""
+            for mot in mots:
+                essai = ligne + mot + " "
+                if police.size(essai)[0] > largeur and ligne != "":
+                    lignes.append(ligne)
+                    ligne = mot + " "
+                else:
+                    ligne = essai
+            lignes.append(ligne)
+        return lignes
+
+    def afficher_message(self, texte):
+        self.message_jeu = texte
+        self.compteur_message = 240  # 4 secondes
+
+    def fouiller(self):
+        #une fouille prend du temps : on ne peut pas appuyer sur F sans arrêt
+        if self.attente_fouille > 0:
+            return
+        self.attente_fouille = 90
+
+        #on cherche la salle actuelle
+        cle_salle = None
+        for cle, lieu in self.Lieu.items():
+            if lieu is self.lieu_actuel:
+                cle_salle = cle
+        nom_lieu = self.noms_lieux[cle_salle]
+
+        #centre du détective
+        centre_x = self.detective.x + self.detective.image.get_width() // 2
+        centre_y = self.detective.y + self.detective.image.get_height() // 2
+
+        #indice non trouvé le plus proche (seulement ceux débloqués par les indices déjà trouvés)
+        plus_proche = None
+        distance_min = 100000
+        for indice in self.indices:
+            if indice.getLieu() == nom_lieu and not indice.getEstCollecte():
+                if indice.est_accessible(list(self.carnet.keys())):
+                    px = self.positions_indices[indice.getCode()][0]
+                    py = self.positions_indices[indice.getCode()][1]
+                    distance = ((px - centre_x) ** 2 + (py - centre_y) ** 2) ** 0.5
+                    if distance < distance_min:
+                        distance_min = distance
+                        plus_proche = indice
+
+        if plus_proche is None:
+            self.afficher_message("Vous fouillez la pièce : il n'y a rien de plus à trouver pour le moment.")
+        elif distance_min <= self.rayon_trouver:
+            plus_proche.collecter()
+            self.carnet[plus_proche.getCode()] = plus_proche
+            self.indice_affiche = plus_proche
+            self.etat = "indice"
+        elif distance_min <= self.rayon_indice:
+            self.afficher_message("Vous fouillez ici... Quelque chose attire votre attention, tout près. Cherchez mieux.")
+        else:
+            self.afficher_message("Vous fouillez ici... Rien de suspect.")
+
+    def charger_icone(self, code):
+        #charge l'image de l'indice (images/indices/I01_128.png) ; None si elle n'existe pas
+        if code not in self.icones:
+            try:
+                image = pygame.image.load(self.chemin("images", "indices", code + "_128.png")).convert_alpha()
+                self.icones[code] = image
+            except Exception:
+                self.icones[code] = None
+        return self.icones[code]
+
+    def dessiner_etoiles(self, x, y, nombre):
+        #petites étoiles jaunes : plus l'indice est important, plus il y en a
+        for k in range(nombre):
+            cx = x + k * 26 + 12
+            cy = y + 12
+            points = []
+            for j in range(10):
+                angle = -math.pi / 2 + j * math.pi / 5
+                rayon = 12
+                if j % 2 == 1:
+                    rayon = 5
+                points.append((cx + rayon * math.cos(angle), cy + rayon * math.sin(angle)))
+            pygame.draw.polygon(self.ecran, (255, 220, 0), points)
+
+    def dessiner_indice(self):
+        indice = self.indice_affiche
+
+        #voile sombre sur la salle
+        voile = pygame.Surface((self.largeur, self.hauteur))
+        voile.fill((0, 0, 0))
+        voile.set_alpha(190)
+        self.ecran.blit(voile, (0, 0))
+
+        #le cadre de la fiche
+        x = 160
+        y = 110
+        largeur = self.largeur - 320
+        hauteur = 480
+        fond = pygame.Surface((largeur, hauteur))
+        fond.fill((25, 20, 15))
+        self.ecran.blit(fond, (x, y))
+        pygame.draw.rect(self.ecran, (255, 220, 0), (x, y, largeur, hauteur), 3)
+
+        titre = self.police_petite.render("INDICE TROUVÉ", True, (255, 220, 0))
+        self.ecran.blit(titre, (x + 25, y + 20))
+
+        #l'image de l'indice
+        image = self.charger_icone(indice.getCode())
+        if image is not None:
+            self.ecran.blit(image, (x + 25, y + 60))
+
+        #nom, lieu, importance
+        self.ecran.blit(self.police.render(indice.getNom(), True, (255, 255, 255)), (x + 180, y + 70))
+        self.ecran.blit(self.police_petite.render("Lieu : " + indice.getLieu(), True, (200, 200, 200)), (x + 180, y + 115))
+        self.ecran.blit(self.police_petite.render("Importance : " + indice.getImportance(), True, (200, 200, 200)), (x + 180, y + 145))
+        self.dessiner_etoiles(x + 180, y + 175, len(indice.etoiles()))
+
+        #la description
+        lignes = self.decouper(indice.getDescription(), self.police_intro, largeur - 50)
+        for i in range(len(lignes)):
+            surface = self.police_intro.render(lignes[i], True, (255, 255, 255))
+            self.ecran.blit(surface, (x + 25, y + 235 + i * 40))
+
+        aide = self.police_petite.render("Entrée : continuer", True, (180, 180, 180))
+        self.ecran.blit(aide, (x + largeur - aide.get_width() - 25, y + hauteur - 40))
+
+    #---------------------FIN FOUILLE------------------------------
 
     def lancer(self):
         while self.en_cours:
