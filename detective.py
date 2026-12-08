@@ -15,7 +15,7 @@ class Detective(Personnage):
         #vitesse du personnage 
         self.vitesse= 5
 
-        #les indice recupere pendan la partie 
+        #les indice recupere pendant la partie 
         self.carnet_indices=[]
 
         #charge l'image de notre perosnnage 
@@ -38,6 +38,40 @@ class Detective(Personnage):
     def afficher(self, ecran):
         #dessine l'image aux coordonnées du detective
         ecran.blit(self.image,(self.x, self.y))
+
+
+    #cherche un indice par son code unique 
+    def possede_indice(self,code):
+        for indice in carnet_indices:
+            if indices.getCode()==code:
+                return True 
+        #aucun indice n'a de code 
+        return False
+
+    def ajouter_indice(self,indice):
+        #empeche d'ajouter deux indices qui ont le meme code 
+        if self.possede_indice(indice(indice.getCode())):
+            return False
+
+        self.carnet_indices.append(indice)
+
+    def codes_connus(self):
+        codes=[]
+        for indices in self.carnet_indices:
+            codes.append(indice.getCode())
+            return codes
+
+    def consulter_carnet(self):
+        #renvoie un tecte
+        if not self.carnet_indices:
+            return "Le carnet est vide."
+        fiches=[]
+        for indice in self.carnet_indices:
+            fiches.append(indice.fiche())
+
+    #on sépare les fiches par une ligne vide 
+        return "/n/n".join(fiches)
+
 
 
     
