@@ -620,6 +620,105 @@ class Jeu:
     suspects["guide"]["personnage"].setQuestions(questions_ziko)
 
     suspects["agent"]["personnage"].setQuestions(questions_souleyman)
+     
+#-------------------------Reactions----------------------------
+     #creer les reactions de chaque suspet
+     
+def creer_reactions(suspects):
+
+    # =========================
+    # ANAS ENNASSIRI
+    # =========================
+
+    reactions_anas = {
+
+        "I02":
+        "Le système de surveillance est ancien. Une panne peut arriver à tout moment. Cela ne prouve pas que j'ai touché aux caméras.",
+
+        "I05":
+        "Des traces de roulettes dans un musée ? C'est normal. Le personnel déplace du matériel tous les jours.",
+
+        "I07":
+        "Oui, mon badge a ouvert cette porte. Je suis responsable de la sécurité. Il est normal que j'accède au sous-sol.",
+
+        "I11":
+        "Je ne vois pas pourquoi vous me montrez cette rayure. Cette porte est utilisée régulièrement.",
+
+        "I12":
+        "C'est impossible... Je veux dire, je ne savais pas que cette caisse se trouvait là."
+    }
+
+    # =========================
+    # JEUDY JONATHAN
+    # =========================
+
+    reactions_jeudy = {
+
+        "I01":
+        "Je connais effectivement ce système d'accrochage. C'est une connaissance normale pour un restaurateur.",
+
+        "I06":
+        "Ces gants sont utilisés quotidiennement dans mon travail. Vous ne pouvez pas en déduire que j'ai décroché le tableau.",
+
+        "I09":
+        "Une caisse manquante ne signifie pas qu'elle a été volée. Il arrive que du matériel soit déplacé sans que le registre soit immédiatement mis à jour.",
+
+        "I10":
+        "Cette signature ressemble peut-être à la mienne, mais je n'ai jamais signé ce document. Quelqu'un a pu l'imiter.",
+
+        "I12":
+        "Je... Je ne comprends pas. Cette caisse devait contenir du matériel de restauration, pas la Joconde."
+    }
+
+    # =========================
+    # YANIS TERKMANI
+    # =========================
+
+    reactions_yanis = {
+
+        "I04":
+        "Oui, c'est mon plan. Les croix indiquent les emplacements des caméras. Je les avais notés pour mieux organiser mon travail photographique.",
+
+        "I02":
+        "Je ne savais pas que les caméras avaient été désactivées. Je n'ai aucun contrôle sur le système de surveillance."
+    }
+
+    # =========================
+    # ZIKO MOSAWI
+    # =========================
+
+    reactions_ziko = {
+
+        "I05":
+        "Ces traces pourraient correspondre au bruit que j'ai entendu dans la galerie. Mais je ne peux pas affirmer que c'est le même chariot."
+    }
+
+    # =========================
+    # SOULEYMAN MAHAMAT ADOUM
+    # =========================
+
+    reactions_souleyman = {
+
+        "I03":
+        "Oui, c'est bien mon chariot. J'ai dû le laisser dans la galerie pendant mon travail. Je ne vois pas ce qu'il y a de suspect.",
+
+        "I08":
+        "Je... Oui, il est possible que ce mégot soit à moi. Il m'arrive de fumer pendant mes pauses, mais cela n'a rien à voir avec le vol."
+    }
+
+    # =========================
+    # AFFECTATION AUX SUSPECTS
+    # =========================
+
+    suspects["securite"]["personnage"].setReactions(reactions_anas)
+
+    suspects["restaurateur"]["personnage"].setReactions(reactions_jeudy)
+
+    suspects["photographe"]["personnage"].setReactions(reactions_yanis)
+
+    suspects["guide"]["personnage"].setReactions(reactions_ziko)
+
+    suspects["agent"]["personnage"].setReactions(reactions_souleyman)
 
 #-------------------------JONATHAN-----------------------------
 
