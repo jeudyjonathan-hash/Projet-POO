@@ -70,7 +70,7 @@ class Interrogatoire:
                     f"Indice {code_indice} introuvable."
                 )
         # maintenant que tout est verifie, poser l question
-        reponse=self.__repondre(question)
+        reponse=self.__suspect.repondre(question)
         if indice is not None:
             self.ajouter_au_carnet(indice)
 
