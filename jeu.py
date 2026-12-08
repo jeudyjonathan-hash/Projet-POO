@@ -1,3 +1,4 @@
+import os
 import pygame
 
 #importe la classe lieu 
@@ -6,11 +7,21 @@ from lieu import Lieu
 #importe la classe détective 
 from detective import Detective
 
+#importe la classe suspect
+from suspect import Suspect
+
 class Jeu:
+
+    def chemin(self, *parties):
+        # chemin complet d'un fichier du projet, ex : self.chemin("images", "menu.png")
+        return os.path.join(self.dossier, *parties)
 
     def __init__(self, nom):
 
         self.nom = nom
+
+        # dossier du projet (là où se trouve jeu.py), pour des chemins d'images complets
+        self.dossier = os.path.dirname(os.path.abspath(__file__))
         self.enquete = None  # sera rempli quand la classe Enquete sera prête
 
         pygame.init()
@@ -20,7 +31,7 @@ class Jeu:
         pygame.display.set_caption(self.nom)  # le nom du jeu dans la barre de la fenêtre
 
         # les images (après la fenêtre, à cause de .convert())
-        self.image_fond = pygame.image.load("images/menu.png").convert()
+        self.image_fond = pygame.image.load(self.chemin("images", "menu.png")).convert()
         self.image_fond = pygame.transform.scale(self.image_fond, (self.largeur, self.hauteur))
         self.image_intro = self.image_fond
         self.image_intro = pygame.transform.scale(self.image_intro, (self.largeur, self.hauteur))
@@ -40,27 +51,22 @@ class Jeu:
         self.duree_intro = 30  # durée de l'intro en secondes
         self.textes_intro = [
             ["Paris, musée du Louvre.",
-             "Ce soir, une soirée privée réunit quatre invités."],
-            ["Un marchand d'art, un journaliste,",
-             "un technicien du musée et un historien.",
-             "Tous sont venus admirer les oeuvres après la fermeture."],
-            ["Il est 21 h. Les conversations vont bon train...",
-             "et la Joconde sourit derrière sa vitre."],
-            ["Soudain, un claquement sec.",
-             "Le courant s'éteint dans tout le musée."],
-            ["Dans l'obscurité, des pas, des murmures,",
-             "la lueur de quelques téléphones.",
-             "Pendant quinze minutes, personne ne voit rien."],
-            ["À 21 h 15, la lumière revient.",
+             "Il est 21 h. Le musée est fermé au public."],
+            ["Cinq personnes travaillent encore dans le musée :",
+             "un chef de la sécurité de nuit, un restaurateur,",
+             "un photographe, un guide et un agent d'entretien."],
+            ["À 21 h 38, les caméras de surveillance s'éteignent.",
+             "Personne ne s'en rend compte."],
+            ["À 21 h 45, l'alarme retentit.",
              "Au mur, il ne reste qu'un cadre vide.",
              "La Joconde a disparu."],
-            ["Les portes sont verrouillées.",
+            ["Les sorties sont verrouillées.",
              "Personne n'est sorti.",
-             "Le voleur est encore dans le musée."],
+             "Les voleurs sont encore dans le musée."],
             ["On vous appelle, détective.",
-             "Quatre personnes étaient là. Deux sont coupables.",
+             "Cinq personnes étaient là. Deux sont coupables.",
              "Explorez, interrogez, vérifiez les alibis."],
-            ["Objectif : interroger les quatre suspects."],
+            ["Objectif : interroger les cinq suspects."],
         ]
 
         # durée d'un écran de texte en images (60 images = 1 seconde)
@@ -87,7 +93,7 @@ class Jeu:
             "joconde":Lieu(
                 "Salle de la Joconde",
                 "Le cadre vide nous montre que la tableau a été volé",
-                "images/salles/joconde.png",
+                self.chemin("images", "salles", "joconde.png"),
                 self.largeur,
                 self.hauteur
             ),
@@ -95,7 +101,7 @@ class Jeu:
             "galerie":Lieu(
                 "Gallerie d'art",
                 "Une galerie avec plusieurs peintures ",
-                "images/salles/galerie.png",
+                self.chemin("images", "salles", "galerie.png"),
                 self.largeur,
                 self.hauteur
             ),
@@ -103,7 +109,7 @@ class Jeu:
             "statues":Lieu(
                 "Salles des statues",
                 "on y trouve dans ce lieu bien des sculptures",
-                "images/salles/statues.png",
+                self.chemin("images", "salles", "statues.png"),
                 self.largeur,
                 self.hauteur
             ),
@@ -111,7 +117,7 @@ class Jeu:
             "local":Lieu(
                 "Local technique",
                 "on y retrouve tout le materiel electrique",
-                "images/salles/local.png",
+                self.chemin("images", "salles", "local.png"),
                 self.largeur,
                 self.hauteur
             )
@@ -159,230 +165,111 @@ class Jeu:
             "Un detective en quête de vérité",
             27
                     )
-#------------------------YANI----------------------------------
-     #creation des questions
 
-questions_franck = [
-    Question(
-        "QF1",
-        "Où étiez-vous pendant la coupure de courant ?",
-        "Au buffet. Je vous l'ai déjà dit, j'y suis resté pendant toute la panne. J'avais la lumière de mon téléphone, donc je n'avais aucune raison de partir.",
-        None,
-        None,
-        "I2"
-    ),
+        #-------------------------SUSPECTS-----------------------------
 
-    Question(
-        "QF2",
-        "Le serveur peut-il confirmer votre présence au buffet ?",
-        "Bien sûr. Il m'a vu au début de la panne et il m'a revu quand la lumière est revenue. Il n'y a rien de suspect là-dedans.",
-        "C_QF1",
-        None,
-        None
-    ),
+        #création des cinq suspects
+        #chaque suspect possède une position et une salle
 
-    Question(
-        "QF3",
-        "Le serveur affirme pourtant que vous avez été absent entre 21h04 et 21h11. Que faisiez-vous pendant ces sept minutes ?",
-        "Je... je ne comprends pas. Il a dû se tromper de personne. Il y avait beaucoup d'invités ce soir-là.",
-        "C_QF1",
-        None,
-        None
-    ),
+        self.suspects = {
 
-    Question(
-        "QF4",
-        "Nous avons retrouvé un morceau de tissu bleu accroché au cadre vide. Votre veste présente une déchirure correspondante. Comment l'expliquez-vous ?",
-        "C'est absurde. Cette veste a pu s'accrocher n'importe où pendant la soirée. Vous ne pouvez pas m'accuser sur la base d'un morceau de tissu.",
-        "I1",
-        None,
-        "I1"
-    ),
+            "securite": {
+                "personnage": Suspect(
+                    "Anas Ennassiri",
+                    "Grand et calme, il garde toujours son talkie-walkie à la ceinture.",
+                    45,
+                    "Chef de la sécurité de nuit",
+                    "J'étais devant mes écrans de surveillance toute la soirée.",
+                    False,
+                    "Il a coupé les caméras à 21h38 et poussé la caisse vers le sous-sol.",
+                    "voleur",
+                    "Chef de la sécurité de nuit. Ce musée est sous ma responsabilité, rien ne m'échappe.",
+                    1,
+                    self.chemin("images", "suspects", "anas_150.png"),
+                    450,
+                    300
+                ),
+                "salle": "local"
+            },
 
-    Question(
-        "QF5",
-        "Vous maintenez donc que cette déchirure n'a aucun rapport avec le vol ?",
-        "Absolument. Je ne vois pas pourquoi je devrais me justifier davantage. Je suis un marchand d'art respectable.",
-        "C_QF4",
-        None,
-        None
-    ),
+            "restaurateur": {
+                "personnage": Suspect(
+                    "Jeudy Jonathan",
+                    "Il a les mains abîmées par les solvants et un regard très concentré.",
+                    38,
+                    "Restaurateur",
+                    "Je travaillais seul sur la restauration d'une statue, dans la salle des statues.",
+                    False,
+                    "Il a décroché le tableau, l'a caché dans une caisse et a signé un faux bon de transfert.",
+                    "voleur",
+                    "Restaurateur des collections. Je soigne les œuvres, je ne les vole pas.",
+                    1,
+                    self.chemin("images", "suspects", "jeudy_150.png"),
+                    200,
+                    300
+                ),
+                "salle": "statues"
+            },
 
-    Question(
-        "QF6",
-        "Pouvez-vous expliquer précisément vos déplacements pendant toute la durée de la panne ?",
-        "Je vous ai déjà donné ma version. J'étais au buffet. Je ne vais pas inventer des détails simplement pour satisfaire vos soupçons.",
-        "C_QF1",
-        None,
-        None
-    )
-]
-    questions_jonathan = [
-    Question(
-        "QJ1",
-        "Où étiez-vous au moment de la coupure de courant ?",
-        "Dans le hall d'entrée. J'interviewais une organisatrice de la soirée. Nous avons continué à discuter malgré la panne, et j'ai enregistré notre conversation.",
-        None,
-        "I5",
-        None
-    ),
+            "photographe": {
+                "personnage": Suspect(
+                    "Yanis Terkmani",
+                    "Il garde son appareil photo autour du cou, même en dehors du travail.",
+                    34,
+                    "Photographe",
+                    "Je photographiais la salle des statues pour le catalogue du musée.",
+                    True,
+                    "Ses croix sur le plan marquent les angles morts des caméras, où il prenait des photos interdites.",
+                    "témoin",
+                    "Photographe du musée. Je suis là pour le catalogue, pas pour l'enquête.",
+                    2,
+                    self.chemin("images", "suspects", "yanis_150.png"),
+                    650,
+                    300
+                ),
+                "salle": "statues"
+            },
 
-    Question(
-        "QJ2",
-        "Votre enregistrement couvre-t-il toute la durée de la panne ?",
-        "Oui, du début à la fin. Je n'ai pas arrêté l'enregistrement. Vous pouvez vérifier vous-même si vous le souhaitez.",
-        "I5",
-        None,
-        None
-    ),
+            "guide": {
+                "personnage": Suspect(
+                    "Ziko Mosawi",
+                    "Souriant et organisé, il connaît chaque salle par cœur.",
+                    29,
+                    "Guide-conférencier",
+                    "J'ai raccompagné mon groupe de visiteurs jusqu'à l'accueil avant l'alarme.",
+                    True,
+                    "Il a entendu des roulettes dans la galerie juste avant l'alarme.",
+                    "témoin",
+                    "Guide-conférencier. Je suis resté avec mon groupe jusqu'à l'alarme.",
+                    0,
+                    self.chemin("images", "suspects", "ziko_150.png"),
+                    250,
+                    300
+                ),
+                "salle": "galerie"
+            },
 
-    Question(
-        "QJ3",
-        "Avez-vous remarqué quelque chose d'inhabituel sur cet enregistrement ?",
-        "Maintenant que vous le demandez, oui. On entend un bruit assez distinctif vers le milieu de l'enregistrement. Cela ressemble au bruit d'un chariot.",
-        "I5",
-        "I6",
-        None
-    ),
+            "agent": {
+                "personnage": Suspect(
+                    "Souleyman Mahamat Adoum",
+                    "Il évite les regards et tripote nerveusement son badge.",
+                    52,
+                    "Agent d'entretien",
+                    "J'étais dans mon local de rangement, à ranger mon matériel et mes produits.",
+                    False,
+                    "Il fumait en cachette près de la porte de service de la galerie.",
+                    "innocent",
+                    "Agent d'entretien. Je fais mon travail et je ne me mêle de rien.",
+                    3,
+                    self.chemin("images", "suspects", "souleyman_150.png"),
+                    650,
+                    300
+                ),
+                "salle": "galerie"
+            }
 
-    Question(
-        "QJ4",
-        "Pouvez-vous préciser d'où venait ce bruit ?",
-        "Il semblait venir du couloir de service. Je n'ai pas pu voir ce qui se passait, mais le bruit est assez net sur l'enregistrement.",
-        "I6",
-        None,
-        None
-    ),
+        }
 
-    Question(
-        "QJ5",
-        "Avez-vous entendu des voix ou reconnu quelqu'un à proximité du chariot ?",
-        "Non, pas clairement. L'enregistrement contient surtout le bruit du déplacement. Je ne voudrais pas vous donner une information dont je ne suis pas certain.",
-        "I6",
-        None,
-        None
-    ),
-
-    Question(
-        "QJ6",
-        "L'organisatrice est-elle restée avec vous pendant toute la panne ?",
-        "Oui. Nous avons continué notre entretien dans le noir. Elle pourra confirmer que je ne l'ai pas quittée.",
-        "I5",
-        None,
-        None
-    )
-]
-    questions_anas = [
-    Question(
-        "QA1",
-        "Où étiez-vous pendant la coupure de courant ?",
-        "Dans le local technique. Je suis descendu dès que le courant a été coupé pour chercher l'origine de la panne et rétablir l'électricité.",
-        None,
-        None,
-        "I3"
-    ),
-
-    Question(
-        "QA2",
-        "Le registre technique indique que la panne avait été identifiée dès 21h03. Pourquoi l'électricité n'a-t-elle été rétablie qu'à 21h15 ?",
-        "Identifier une panne ne signifie pas qu'on peut la réparer immédiatement. Il fallait vérifier plusieurs éléments avant de remettre le système en marche.",
-        "C_QA1",
-        None,
-        None
-    ),
-
-    Question(
-        "QA3",
-        "Nous avons retrouvé sur votre téléphone un message qui dit : « Dès que tout est éteint, tu as sept minutes. Le chariot sera dans le couloir. » Que pouvez-vous nous dire à ce sujet ?",
-        "Je ne vois pas de quoi vous parlez. Je n'ai organisé aucun déplacement de chariot et je n'ai participé à aucune opération de ce genre.",
-        "I4",
-        None,
-        "I4"
-    ),
-
-    Question(
-        "QA4",
-        "Pouvez-vous expliquer pourquoi vous avez reçu ce message avant la soirée ?",
-        "Je reçois beaucoup de messages dans le cadre de mon travail. Sans davantage de contexte, je ne peux pas vous dire à quoi celui-ci faisait référence.",
-        "C_QA3",
-        None,
-        None
-    ),
-
-    Question(
-        "QA5",
-        "Saviez-vous qu'un chariot avait été déplacé dans le couloir de service pendant la panne ?",
-        "Non. J'étais occupé par le problème électrique. Je n'avais aucune raison de m'intéresser à ce qui se passait dans les autres couloirs.",
-        "I6",
-        None,
-        "I6"
-    ),
-
-    Question(
-        "QA6",
-        "Comment expliquez-vous la coïncidence entre ce message et le bruit du chariot enregistré pendant la panne ?",
-        "Je ne peux pas répondre à une simple coïncidence. Vous tirez des conclusions sans connaître tous les éléments.",
-        "C_QA5",
-        None,
-        None
-    )
-]
-    questions_souleyman = [
-    Question(
-        "QS1",
-        "Où étiez-vous pendant la coupure de courant ?",
-        "Dans le petit salon avec la responsable de la soirée. Nous parlions de ma conférence sur Léonard de Vinci lorsque les lumières se sont éteintes.",
-        None,
-        None,
-        None
-    ),
-
-    Question(
-        "QS2",
-        "Avez-vous remarqué quelque chose d'inhabituel pendant la panne ?",
-        "Oui. Depuis le salon, j'ai aperçu une lumière de téléphone dans le couloir de service. J'ai également entendu un bruit de déplacement, comme si plusieurs personnes poussaient quelque chose.",
-        None,
-        "I7",
-        None
-    ),
-
-    Question(
-        "QS3",
-        "Pouvez-vous décrire plus précisément ce que vous avez entendu ?",
-        "J'ai entendu deux personnes déplacer quelque chose sur des roues. Je ne peux pas vous dire exactement ce qu'elles transportaient.",
-        "I7",
-        None,
-        None
-    ),
-
-    Question(
-        "QS4",
-        "Avez-vous pu voir le visage des personnes présentes dans le couloir ?",
-        "Non. L'éclairage était insuffisant et je n'ai aperçu qu'une lumière de téléphone. Je ne pourrais reconnaître personne.",
-        "I7",
-        None,
-        None
-    ),
-
-    Question(
-        "QS5",
-        "Pourquoi n'avez-vous pas signalé cette activité immédiatement ?",
-        "Sur le moment, je n'avais aucune raison de penser qu'un vol était en cours. J'ai simplement entendu du mouvement dans un couloir de service.",
-        "I7",
-        None,
-        None
-    ),
-
-    Question(
-        "QS6",
-        "Êtes-vous certain que les personnes que vous avez entendues étaient deux ?",
-        "Je suis assez certain d'avoir entendu deux personnes. Mais je préfère rester prudent : je n'ai pas vu leurs visages et je ne peux pas vous donner leurs identités.",
-        "I7",
-        None,
-        None
-    )
-]
-    
 #-------------------------JONATHAN-----------------------------
 
 
@@ -641,10 +528,23 @@ questions_franck = [
                 3
             )
 
+        #affiche les suspects qui se trouvent dans la salle actuelle
+        #on cherche la clé de la salle actuelle dans le dictionnaire
+        cle_salle_actuelle = None
+
+        for cle, lieu in self.Lieu.items():
+            if lieu is self.lieu_actuel:
+                cle_salle_actuelle = cle
+                break
+
+        #on affiche uniquement les suspects de cette salle
+        for donnees in self.suspects.values():
+            if donnees["salle"] == cle_salle_actuelle:
+                donnees["personnage"].afficher(self.ecran)
+
         #affiche le detective devant le decor 
         self.detective.afficher(self.ecran)
     
-
     #---------------------JONATHAN----------------------------
 
     def lancer(self):
