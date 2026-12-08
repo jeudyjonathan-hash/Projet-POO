@@ -159,6 +159,230 @@ class Jeu:
             "Un detective en quête de vérité",
             27
                     )
+#------------------------YANI----------------------------------
+     #creation des questions
+
+questions_franck = [
+    Question(
+        "QF1",
+        "Où étiez-vous pendant la coupure de courant ?",
+        "Au buffet. Je vous l'ai déjà dit, j'y suis resté pendant toute la panne. J'avais la lumière de mon téléphone, donc je n'avais aucune raison de partir.",
+        None,
+        None,
+        "I2"
+    ),
+
+    Question(
+        "QF2",
+        "Le serveur peut-il confirmer votre présence au buffet ?",
+        "Bien sûr. Il m'a vu au début de la panne et il m'a revu quand la lumière est revenue. Il n'y a rien de suspect là-dedans.",
+        "C_QF1",
+        None,
+        None
+    ),
+
+    Question(
+        "QF3",
+        "Le serveur affirme pourtant que vous avez été absent entre 21h04 et 21h11. Que faisiez-vous pendant ces sept minutes ?",
+        "Je... je ne comprends pas. Il a dû se tromper de personne. Il y avait beaucoup d'invités ce soir-là.",
+        "C_QF1",
+        None,
+        None
+    ),
+
+    Question(
+        "QF4",
+        "Nous avons retrouvé un morceau de tissu bleu accroché au cadre vide. Votre veste présente une déchirure correspondante. Comment l'expliquez-vous ?",
+        "C'est absurde. Cette veste a pu s'accrocher n'importe où pendant la soirée. Vous ne pouvez pas m'accuser sur la base d'un morceau de tissu.",
+        "I1",
+        None,
+        "I1"
+    ),
+
+    Question(
+        "QF5",
+        "Vous maintenez donc que cette déchirure n'a aucun rapport avec le vol ?",
+        "Absolument. Je ne vois pas pourquoi je devrais me justifier davantage. Je suis un marchand d'art respectable.",
+        "C_QF4",
+        None,
+        None
+    ),
+
+    Question(
+        "QF6",
+        "Pouvez-vous expliquer précisément vos déplacements pendant toute la durée de la panne ?",
+        "Je vous ai déjà donné ma version. J'étais au buffet. Je ne vais pas inventer des détails simplement pour satisfaire vos soupçons.",
+        "C_QF1",
+        None,
+        None
+    )
+]
+    questions_jonathan = [
+    Question(
+        "QJ1",
+        "Où étiez-vous au moment de la coupure de courant ?",
+        "Dans le hall d'entrée. J'interviewais une organisatrice de la soirée. Nous avons continué à discuter malgré la panne, et j'ai enregistré notre conversation.",
+        None,
+        "I5",
+        None
+    ),
+
+    Question(
+        "QJ2",
+        "Votre enregistrement couvre-t-il toute la durée de la panne ?",
+        "Oui, du début à la fin. Je n'ai pas arrêté l'enregistrement. Vous pouvez vérifier vous-même si vous le souhaitez.",
+        "I5",
+        None,
+        None
+    ),
+
+    Question(
+        "QJ3",
+        "Avez-vous remarqué quelque chose d'inhabituel sur cet enregistrement ?",
+        "Maintenant que vous le demandez, oui. On entend un bruit assez distinctif vers le milieu de l'enregistrement. Cela ressemble au bruit d'un chariot.",
+        "I5",
+        "I6",
+        None
+    ),
+
+    Question(
+        "QJ4",
+        "Pouvez-vous préciser d'où venait ce bruit ?",
+        "Il semblait venir du couloir de service. Je n'ai pas pu voir ce qui se passait, mais le bruit est assez net sur l'enregistrement.",
+        "I6",
+        None,
+        None
+    ),
+
+    Question(
+        "QJ5",
+        "Avez-vous entendu des voix ou reconnu quelqu'un à proximité du chariot ?",
+        "Non, pas clairement. L'enregistrement contient surtout le bruit du déplacement. Je ne voudrais pas vous donner une information dont je ne suis pas certain.",
+        "I6",
+        None,
+        None
+    ),
+
+    Question(
+        "QJ6",
+        "L'organisatrice est-elle restée avec vous pendant toute la panne ?",
+        "Oui. Nous avons continué notre entretien dans le noir. Elle pourra confirmer que je ne l'ai pas quittée.",
+        "I5",
+        None,
+        None
+    )
+]
+    questions_anas = [
+    Question(
+        "QA1",
+        "Où étiez-vous pendant la coupure de courant ?",
+        "Dans le local technique. Je suis descendu dès que le courant a été coupé pour chercher l'origine de la panne et rétablir l'électricité.",
+        None,
+        None,
+        "I3"
+    ),
+
+    Question(
+        "QA2",
+        "Le registre technique indique que la panne avait été identifiée dès 21h03. Pourquoi l'électricité n'a-t-elle été rétablie qu'à 21h15 ?",
+        "Identifier une panne ne signifie pas qu'on peut la réparer immédiatement. Il fallait vérifier plusieurs éléments avant de remettre le système en marche.",
+        "C_QA1",
+        None,
+        None
+    ),
+
+    Question(
+        "QA3",
+        "Nous avons retrouvé sur votre téléphone un message qui dit : « Dès que tout est éteint, tu as sept minutes. Le chariot sera dans le couloir. » Que pouvez-vous nous dire à ce sujet ?",
+        "Je ne vois pas de quoi vous parlez. Je n'ai organisé aucun déplacement de chariot et je n'ai participé à aucune opération de ce genre.",
+        "I4",
+        None,
+        "I4"
+    ),
+
+    Question(
+        "QA4",
+        "Pouvez-vous expliquer pourquoi vous avez reçu ce message avant la soirée ?",
+        "Je reçois beaucoup de messages dans le cadre de mon travail. Sans davantage de contexte, je ne peux pas vous dire à quoi celui-ci faisait référence.",
+        "C_QA3",
+        None,
+        None
+    ),
+
+    Question(
+        "QA5",
+        "Saviez-vous qu'un chariot avait été déplacé dans le couloir de service pendant la panne ?",
+        "Non. J'étais occupé par le problème électrique. Je n'avais aucune raison de m'intéresser à ce qui se passait dans les autres couloirs.",
+        "I6",
+        None,
+        "I6"
+    ),
+
+    Question(
+        "QA6",
+        "Comment expliquez-vous la coïncidence entre ce message et le bruit du chariot enregistré pendant la panne ?",
+        "Je ne peux pas répondre à une simple coïncidence. Vous tirez des conclusions sans connaître tous les éléments.",
+        "C_QA5",
+        None,
+        None
+    )
+]
+    questions_souleyman = [
+    Question(
+        "QS1",
+        "Où étiez-vous pendant la coupure de courant ?",
+        "Dans le petit salon avec la responsable de la soirée. Nous parlions de ma conférence sur Léonard de Vinci lorsque les lumières se sont éteintes.",
+        None,
+        None,
+        None
+    ),
+
+    Question(
+        "QS2",
+        "Avez-vous remarqué quelque chose d'inhabituel pendant la panne ?",
+        "Oui. Depuis le salon, j'ai aperçu une lumière de téléphone dans le couloir de service. J'ai également entendu un bruit de déplacement, comme si plusieurs personnes poussaient quelque chose.",
+        None,
+        "I7",
+        None
+    ),
+
+    Question(
+        "QS3",
+        "Pouvez-vous décrire plus précisément ce que vous avez entendu ?",
+        "J'ai entendu deux personnes déplacer quelque chose sur des roues. Je ne peux pas vous dire exactement ce qu'elles transportaient.",
+        "I7",
+        None,
+        None
+    ),
+
+    Question(
+        "QS4",
+        "Avez-vous pu voir le visage des personnes présentes dans le couloir ?",
+        "Non. L'éclairage était insuffisant et je n'ai aperçu qu'une lumière de téléphone. Je ne pourrais reconnaître personne.",
+        "I7",
+        None,
+        None
+    ),
+
+    Question(
+        "QS5",
+        "Pourquoi n'avez-vous pas signalé cette activité immédiatement ?",
+        "Sur le moment, je n'avais aucune raison de penser qu'un vol était en cours. J'ai simplement entendu du mouvement dans un couloir de service.",
+        "I7",
+        None,
+        None
+    ),
+
+    Question(
+        "QS6",
+        "Êtes-vous certain que les personnes que vous avez entendues étaient deux ?",
+        "Je suis assez certain d'avoir entendu deux personnes. Mais je préfère rester prudent : je n'ai pas vu leurs visages et je ne peux pas vous donner leurs identités.",
+        "I7",
+        None,
+        None
+    )
+]
+    
 #-------------------------JONATHAN-----------------------------
 
 
