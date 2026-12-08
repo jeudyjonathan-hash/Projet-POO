@@ -92,17 +92,18 @@ class Suspect(Personnage) :
     def ajouter_reaction(self, code, replique) :
         self.__reactions[code] = replique
 
+    
     def questions_disponibles(self, codes_connus) :
         disponibles = []
         for question in self.__questions :
-            requis = question.getIndiceRequis()
-            if requis is None or requis in codes_connus :
+            requis = question.indice_requis
+            if not question.deja_posee:   
+             if requis is None or requis in codes_connus :
                 disponibles.append(question)
         return disponibles
-
     def repondre(self, question) :
-        question.setDejaPosee(True)
-        return question.getReponse()
+        question.deja_posee=True
+        return question.reponse
 
     def reagir(self, indice) :
         code = indice.getCode()
