@@ -166,25 +166,29 @@ class Jeu:
 
         #associe la salle au personnage 
         personnages={
-            "joconde":("Franck","images/suspects/franck.png"),
-            "galerie":("Jonathan","images/suspects/jonathan.png"),
-            "local":("Anas","images/suspects/anas.png"),
-            "statues":("Souleyman","images/suspects/souleyman.png"),
+            "Franck":("joconde","Franck","images/suspects/franck.png",(300,300)),
+            "Jonathan":("galerie","Jonathan","images/suspects/jonathan.png",(300,300)),
+            "Anas":("local","Anas","images/suspects/anas.png",(300,300)),
+            "Souleyman":("statues","Souleyman","images/suspects/souleyman.png",(300,300)),
+            "Ziko":("joconde","Ziko","images/suspects/ziko.png",(650,300))
 
         }
 
         #on garde les infos necessaires à l'affichage des suspects
         self.suspects_visuels={}
-        for salle,(nom,chemin) in personnages.items():
+        for identifiant,informations in personnages.items():
+            #on récupere les infos du personnage
+            salle,nom,chemin,position=informations
             #on charge l'image et on conserve sa transparence
             image=pygame.image.load(chemin).convert_alpha()
             #on adapte la taille par rapport au detective 
             image=pygame.transform.smoothscale(image,(60,125))
             #on place le suspect loin des portes et du centre 
-            self.suspects_visuels[salle]={
+            self.suspects_visuels[identifiant]={
+                "salle":salle,
                 "nom":nom,
                 "image":image,
-                "position":(300,300)
+                "position":position
             }
 
 
@@ -227,9 +231,7 @@ class Jeu:
                     elif event.key== pygame.K_a and not self.carnet_ouvert:
                         self.changer_de_salle()
 
-                    #change de salle quand on appuie sur la touche a 
-                    if event.key == pygame.K_a:
-                        self.changer_de_salle()
+                    
 
 
                      
@@ -426,10 +428,10 @@ class Jeu:
     def dessiner_jeu(self):
         # affiche le décor de la salle actuelle
         self.ecran.blit(self.lieu_actuel.image,(0,0))
+        #parcourt tous les personnages 
+        for suspect in self.suspects_visuels.values():
 
-        for salle,suspect in self.suspects_visuels.items():
-
-            if self.lieu_actuel is self.Lieu[salle]:
+            if self.lieu_actuel is self.Lieu[suspect["salle"]]:
                 #récupere les coodonnee pour le suspect 
                 x,y = suspect["position"]
 
