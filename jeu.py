@@ -1,4 +1,5 @@
 
+
 import os
 import math
 import pygame
@@ -14,6 +15,9 @@ from suspect import Suspect
 
 #les indices (fichier donnees_indices.py)
 from donnees_indices import creer_indices
+#importe class question
+from question import Question
+
 
 class Jeu:
 
@@ -319,6 +323,303 @@ class Jeu:
         #l'indice affiché en grand quand on vient de le trouver
         self.indice_affiche = None
         self.icones = {}
+        
+#------------------------Questions------------------------------
+    #cree les questions de chaque suspect
+    
+ def creer_questions(suspects):
+
+    # =========================
+    # ANAS ENNASSIRI - SECURITE
+    # =========================
+
+    questions_anas = [
+
+        Question(
+            "QA1",
+            "Où étiez-vous pendant la soirée ?",
+            "Devant les écrans de surveillance. Je surveillais le musée comme chaque nuit.",
+            None,
+            None,
+            "I07"
+        ),
+
+        Question(
+            "QA2",
+            "Les caméras se sont pourtant éteintes à 21h38. Que s'est-il passé ?",
+            "Il y a probablement eu une panne du système. Ce genre de problème peut arriver.",
+            "I02",
+            None,
+            "I02"
+        ),
+
+        Question(
+            "QA3",
+            "Avez-vous remarqué des traces de déplacement entre la salle de la Joconde et la galerie ?",
+            "Non. Je n'ai rien remarqué d'inhabituel pendant mon service.",
+            "I05",
+            None,
+            "I05"
+        ),
+
+        Question(
+            "QA4",
+            "Votre badge a ouvert la porte du sous-sol à 21h49. Pourquoi y êtes-vous allé ?",
+            "Je devais vérifier quelque chose dans le local. Cela fait partie de mes responsabilités.",
+            "I07",
+            None,
+            "I07"
+        ),
+
+        Question(
+            "QA5",
+            "Comment expliquez-vous la rayure fraîche sur la porte du sous-sol ?",
+            "Je ne sais pas. Cette porte est ancienne et elle est utilisée régulièrement.",
+            "I11",
+            None,
+            "I11"
+        ),
+
+        Question(
+            "QA6",
+            "La Joconde a été retrouvée dans la caisse de restauration cachée au sous-sol. Comment expliquez-vous cela ?",
+            "Je ne sais pas comment elle a pu se retrouver là. Je n'ai fait que mon travail.",
+            "I12",
+            None,
+            "I12"
+        )
+    ]
+
+    # =========================
+    # JEUDY JONATHAN - RESTAURATEUR
+    # =========================
+
+    questions_jeudy = [
+
+        Question(
+            "QJ1",
+            "Où étiez-vous pendant la soirée ?",
+            "Dans la salle des statues. Je travaillais seul sur la restauration d'une statue.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QJ2",
+            "Vous êtes restaurateur. Connaissez-vous le système d'accrochage des tableaux du musée ?",
+            "Bien sûr. C'est indispensable dans mon métier. Je connais les systèmes utilisés pour protéger les œuvres.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QJ3",
+            "Nous avons retrouvé des gants de restauration derrière votre établi. Pourquoi étaient-ils là ?",
+            "Ce sont des gants ordinaires. J'en utilise régulièrement pendant mon travail.",
+            "I06",
+            None,
+            "I06"
+        ),
+
+        Question(
+            "QJ4",
+            "Le registre indique qu'une caisse de restauration a disparu. Pouvez-vous l'expliquer ?",
+            "Je ne sais pas. Plusieurs personnes peuvent utiliser le matériel de restauration.",
+            "I09",
+            None,
+            "I09"
+        ),
+
+        Question(
+            "QJ5",
+            "Un bon de transfert portant une signature qui ressemble à la vôtre a été retrouvé. L'avez-vous signé ?",
+            "Non. Je n'ai signé aucun transfert concernant cette caisse.",
+            "I10",
+            None,
+            "I10"
+        ),
+
+        Question(
+            "QJ6",
+            "La Joconde a été retrouvée dans la caisse de restauration. Comment expliquez-vous cela ?",
+            "Je ne sais pas comment elle a pu se retrouver là. Je n'ai rien à voir avec cette affaire.",
+            "I12",
+            None,
+            "I12"
+        )
+    ]
+
+    # =========================
+    # YANIS TERKMANI - PHOTOGRAPHE
+    # =========================
+
+    questions_yanis = [
+
+        Question(
+            "QY1",
+            "Que faisiez-vous au musée ce soir-là ?",
+            "Je photographiais la salle des statues pour le catalogue du musée.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QY2",
+            "Pourquoi avez-vous choisi la salle des statues pour vos photographies ?",
+            "C'était la salle qui m'avait été confiée pour le catalogue.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QY3",
+            "Ce plan annoté retrouvé dans le musée vous appartient-il ?",
+            "Oui, il semble que ce soit mon plan. Je reconnais mes annotations.",
+            "I04",
+            None,
+            None
+        ),
+
+        Question(
+            "QY4",
+            "Pourquoi les emplacements des caméras sont-ils marqués sur votre plan ?",
+            "Je les avais repérés sur le plan pendant mon travail. Je peux comprendre que cela paraisse suspect, mais je ne suis pas responsable de leur arrêt.",
+            "I04",
+            None,
+            None
+        ),
+
+        Question(
+            "QY5",
+            "Saviez-vous que les caméras avaient été coupées avant l'alarme ?",
+            "Non. Je n'avais aucune raison de savoir que le système de surveillance avait été désactivé.",
+            "I02",
+            None,
+            None
+        )
+    ]
+
+    # =========================
+    # ZIKO MOSAWI - GUIDE
+    # =========================
+
+    questions_ziko = [
+
+        Question(
+            "QZ1",
+            "Où étiez-vous au moment de l'alarme ?",
+            "Je raccompagnais mon groupe de visiteurs vers l'accueil.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QZ2",
+            "Avez-vous remarqué quelque chose d'inhabituel avant l'alarme ?",
+            "Oui. J'ai entendu un bruit de roulettes dans la galerie, peu avant l'alarme.",
+            None,
+            None,
+            None
+        ),
+
+        Question(
+            "QZ3",
+            "Pouvez-vous préciser d'où venait ce bruit ?",
+            "Il semblait venir de la galerie, mais je ne peux pas être certain de son origine exacte.",
+            "I05",
+            None,
+            None
+        ),
+
+        Question(
+            "QZ4",
+            "Avez-vous vu qui déplaçait l'objet ?",
+            "Non. Je n'ai pas vu la personne. J'ai seulement entendu le bruit.",
+            "I05",
+            None,
+            None
+        ),
+
+        Question(
+            "QZ5",
+            "Votre groupe était-il toujours avec vous lorsque l'alarme s'est déclenchée ?",
+            "Je l'avais raccompagné à l'accueil avant l'alarme.",
+            None,
+            None,
+            None
+        )
+    ]
+
+    # =========================
+    # SOULEYMAN - AGENT D'ENTRETIEN
+    # =========================
+
+    questions_souleyman = [
+
+        Question(
+            "QS1",
+            "Où étiez-vous pendant la soirée ?",
+            "Dans mon local de rangement. Je rangeais mon matériel et mes produits.",
+            None,
+            None,
+            "I08"
+        ),
+
+        Question(
+            "QS2",
+            "Ce chariot d'entretien retrouvé dans la galerie vous appartient-il ?",
+            "Oui, c'est mon chariot. Je l'utilise pour mon travail.",
+            "I03",
+            None,
+            None
+        ),
+
+        Question(
+            "QS3",
+            "Pourquoi votre chariot était-il abandonné près de la salle du vol ?",
+            "Je ne me souviens pas exactement où je l'avais laissé. J'ai dû le déplacer pendant mon travail.",
+            "I03",
+            None,
+            None
+        ),
+
+        Question(
+            "QS4",
+            "À qui appartient le mégot retrouvé près de la porte de service ?",
+            "Il est possible qu'il soit à moi. Il m'arrive de fumer discrètement pendant mes pauses.",
+            "I08",
+            None,
+            "I08"
+        ),
+
+        Question(
+            "QS5",
+            "Vous aviez pourtant affirmé être resté dans votre local toute la soirée. Pourquoi avoir caché vos déplacements ?",
+            "Je ne voulais pas avouer que je fumais pendant mon service. Mais je n'ai rien à voir avec le vol.",
+            "I08",
+            None,
+            "I08"
+        )
+    ]
+
+    # =========================
+    # AFFECTATION AUX SUSPECTS
+    # =========================
+
+    suspects["securite"]["personnage"].setQuestions(questions_anas)
+
+    suspects["restaurateur"]["personnage"].setQuestions(questions_jeudy)
+
+    suspects["photographe"]["personnage"].setQuestions(questions_yanis)
+
+    suspects["guide"]["personnage"].setQuestions(questions_ziko)
+
+    suspects["agent"]["personnage"].setQuestions(questions_souleyman)
 
 #-------------------------JONATHAN-----------------------------
 
