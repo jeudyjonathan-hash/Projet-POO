@@ -163,6 +163,32 @@ class Jeu:
             "Un detective en quête de vérité",
             27
                     )
+
+        #associe la salle au personnage 
+        personnages={
+            "joconde":("Franck","images/suspects/franck.png"),
+            "galerie":("Jonathan","images/suspects/jonathan.png"),
+            "local":("Anas","images/suspects/anas.png"),
+            "statues":("Souleyman","images/suspects/souleyman.png"),
+
+        }
+
+        #on garde les infos necessaires à l'affichage des suspects
+        self.suspects_visuels={}
+        for salle,(nom,chemin) in personnages.items():
+            #on charge l'image et on conserve sa transparence
+            image=pygame.image.load(chemin).convert_alpha()
+            #on adapte la taille par rapport au detective 
+            image=pygame.transform.smoothscale(image,(60,125))
+            #on place le suspect loin des portes et du centre 
+            self.suspects_visuels[salle]={
+                "nom":nom,
+                "image":image,
+                "position":(300,300)
+            }
+
+
+
 #-------------------------JONATHAN-----------------------------
 
 
@@ -401,6 +427,25 @@ class Jeu:
         # affiche le décor de la salle actuelle
         self.ecran.blit(self.lieu_actuel.image,(0,0))
 
+        for salle,suspect in self.suspects_visuels.items():
+
+            if self.lieu_actuel is self.Lieu[salle]:
+                #récupere les coodonnee pour le suspect 
+                x,y = suspect["position"]
+
+                #on le dessine dans le decor 
+                self.ecran.blit(suspect["image"],(x,y))
+
+                #on centre le nom au dessus du personnage
+                texte=self.police_petite.render(
+                    suspect["nom"],True,(255,255,255)
+                )
+                rect_nom= texte.get_rect(
+                    midbottom=(x+suspect["image"].get_width()//2,y-5)
+                )
+                #on affiche le nom au dessus de l'image
+                self.ecran.blit(texte,rect_nom)
+
         #les salles ont une sortie en bas 
         #le rectangle jaune sert à reperer la zone 
         pygame.draw.rect(
@@ -461,12 +506,7 @@ class Jeu:
 
                     #on descend pour afficher l'indice suivant 
                     y+=40
-
-
-
-   
-
-        
+ 
 
     #---------------------JONATHAN----------------------------
 
