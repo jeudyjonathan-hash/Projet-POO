@@ -1,4 +1,5 @@
-import pygame
+
+    import pygame
 from personnage import Personnage
 
 class Detective(Personnage):
@@ -42,22 +43,25 @@ class Detective(Personnage):
 
     #cherche un indice par son code unique 
     def possede_indice(self,code):
-        for indice in carnet_indices:
-            if indices.getCode()==code:
+        for indice in self.carnet_indices:
+            if indice.getCode()==code:
                 return True 
         #aucun indice n'a de code 
         return False
 
     def ajouter_indice(self,indice):
         #empeche d'ajouter deux indices qui ont le meme code 
-        if self.possede_indice(indice(indice.getCode())):
+        if self.possede_indice(indice.getCode()):
             return False
-
+        indice.collecter()
         self.carnet_indices.append(indice)
+        return True
+    def get_codes_indices(self):
+        return[indice.getCode() for indice in self.carnet_indices]
 
     def codes_connus(self):
         codes=[]
-        for indices in self.carnet_indices:
+        for indice in self.carnet_indices:
             codes.append(indice.getCode())
             return codes
 
