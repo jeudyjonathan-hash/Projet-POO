@@ -185,11 +185,11 @@ class Jeu:
 
         #associe la salle au personnage 
         personnages={
-            "franck":("joconde","Franck","images/suspects/franck.png",(300,300)),
-            "Jonathan":("galerie","Jonathan","images/suspects/jonathan.png",(300,300)),
-            "Anas":("local","Anas","images/suspects/anas.png",(300,300)),
-            "Souleyman":("statues","Souleyman","images/suspects/souleyman.png",(300,300)),
-            "Ziko":("joconde","Ziko","images/suspects/ziko.png",(650,300))
+            "franck":("joconde","Franck","images/suspects/franck.jpg",(300,300)),
+            "Jonathan":("galerie","Jonathan","images/suspects/jonathan.jpg",(300,300)),
+            "Anas":("local","Anas","images/suspects/anas.jpg",(300,300)),
+            "Souleyman":("statues","Souleyman","images/suspects/souleyman.jpg",(300,300)),
+            "Ziko":("joconde","Ziko","images/suspects/ziko.jpg",(650,300))
         }
 
         #on garde les infos necessaires à l'affichage des suspects
