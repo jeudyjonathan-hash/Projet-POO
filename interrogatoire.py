@@ -1,4 +1,5 @@
 
+
 from indice import Indice
 
 class Interrogatoire:
@@ -17,10 +18,7 @@ class Interrogatoire:
 
     def codes_connus(self):
         """Retourne les codes des indices dans le carnet du détective."""
-        return [
-            indice.getCode()
-            for indice in self.__detective.indices
-        ]
+        return self.__detective.get_codes_indices()
 
     def trouver_indice(self, code):
         """Recherche un indice par son code dans tous les indices."""
@@ -32,13 +30,7 @@ class Interrogatoire:
 
     def ajouter_au_carnet(self, indice):
         """Ajoute un indice au carnet s'il n'y est pas déjà."""
-        for indice_connu in self.__detective.indices:
-            if indice_connu.getCode() == indice.getCode():
-                return False
-
-        indice.collecter()
-        self.__detective.indices.append(indice)
-        return True
+        return self.__detective.ajouter_indice(indice)
 
     # --------------------------------------------------
     # Gestion des questions
