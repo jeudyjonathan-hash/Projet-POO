@@ -755,7 +755,7 @@ class Jeu:
         #charge l'image de l'indice (images/indices/I01_128.png) ; None si elle n'existe pas
         if code not in self.icones:
             try:
-                self.icones[code] = pygame.image.load(self.chemin("images", "indices", code + "_128.png")).convert_alpha()
+                self.icones[code] = pygame.image.load(self.chemin("images", "indices", code + "_128.jpg")).convert_alpha()
             except Exception:
                 self.icones[code] = None
         return self.icones[code]
