@@ -10,7 +10,7 @@ class Question:
              ) -> None:
                   self.__code = code
                   self.__texte = texte
-                  self.__response = reponse
+                  self.__reponse = reponse
                   self.__indice_requis= indice_requis
                   self.__indice_revele= indice_revele
                   self.__contredite_par= contredite_par
@@ -74,3 +74,4 @@ if __name__ == "__main__":
  q.deja_posee = True
  print(q.deja_posee) #True
  print(repr(q))
+
