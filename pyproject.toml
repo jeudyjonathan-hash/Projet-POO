@@ -1,0 +1,35 @@
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "enquete-au-louvre"
+description = "Jeu d’enquête au Louvre réalisé en Python avec Pygame"
+
+
+dependencies = [
+    "pygame==2.6.1"
+]
+
+# readme = "README.md"
+
+[tool.setuptools]
+
+py-modules = [
+    "main",
+    "jeu",
+    "personnage",
+    "detective",
+    "lieu",
+    "suspect",
+    "question",
+    "interrogatoire",
+    "indice",
+    "enquete",
+    "donnees_indices",
+    "indice_jeu",
+    "initialisation",
+]
+
