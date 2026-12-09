@@ -1,4 +1,5 @@
 
+
 from question import Question
 
 
@@ -127,10 +128,10 @@ def creer_questions(suspects):
     ]
 
     # =========================
-    # YANIS TERKMANI - PHOTOGRAPHE
+    # Yanis  - PHOTOGRAPHE
     # =========================
 
-    questions_yanis = [
+    questions_franck = [
 
         Question(
             "QY1",
@@ -290,7 +291,7 @@ def creer_questions(suspects):
 
     suspects["restaurateur"]["personnage"].setQuestions(questions_jeudy)
 
-    suspects["photographe"]["personnage"].setQuestions(questions_yanis)
+    suspects["photographe"]["personnage"].setQuestions(questions_franck)
 
     suspects["guide"]["personnage"].setQuestions(questions_ziko)
 
@@ -347,7 +348,7 @@ def creer_reactions(suspects):
     # YANIS TERKMANI
     # =========================
 
-    reactions_yanis = {
+    reactions_franck = {
 
         "I04":
         "Oui, c'est mon plan. Les croix indiquent les emplacements des caméras. Je les avais notés pour mieux organiser mon travail photographique.",
@@ -387,7 +388,7 @@ def creer_reactions(suspects):
 
     suspects["restaurateur"]["personnage"].setReactions(reactions_jeudy)
 
-    suspects["photographe"]["personnage"].setReactions(reactions_yanis)
+    suspects["photographe"]["personnage"].setReactions(reactions_franck)
 
     suspects["guide"]["personnage"].setReactions(reactions_ziko)
 
@@ -411,3 +412,169 @@ def creer_interrogatoires(suspects, detective, indices):
         )
 
     return interrogatoires
+def lancer_interrogatoire(interrogatoire, nom_suspect):
+
+    print("\n" + "=" * 45)
+    print(f"INTERROGATOIRE : {nom_suspect}")
+    print("=" * 45)
+
+    while True:
+
+        # Afficher les questions disponibles
+        questions = interrogatoire.questions_disponibles()
+
+        if not questions:
+            print("\nAucune question disponible.")
+            break
+
+        print("\nQuestions disponibles :")
+
+        for i, question in enumerate(questions, 1):
+            print(f"{i}. [{question.code}] {question.texte}")
+
+        print("0. Terminer l'interrogatoire")
+
+        choix = input("\nVotre choix : ")
+
+        if choix == "0":
+            break
+
+        if not choix.isdigit() or not (1 <= int(choix) <= len(questions)):
+            print("Choix invalide.")
+            continue
+
+        question = questions[int(choix) - 1]
+
+        # Poser la question
+        print(f"\nDétective : {question.texte}")
+
+        reponse = interrogatoire.poser_question(question)
+
+        print(f"{nom_suspect} : {reponse}")
+
+        # Vérifier les confrontations disponibles
+        confrontations = interrogatoire.confrontations_disponibles()
+
+        if confrontations:
+
+            print("\nUne contradiction peut être révélée !")
+
+            for i, q in enumerate(confrontations, 1):
+                print(f"{i}. Confronter la réponse à {q.code}")
+
+            print("0. Ne pas confronter")
+
+            choix_conf = input("\nVotre choix : ")
+
+            if choix_conf.isdigit() and 1 <= int(choix_conf) <= len(confrontations):
+
+                question_conf = confrontations[int(choix_conf) - 1]
+
+                reaction, nouvel_indice = interrogatoire.confronter(question_conf)
+
+                print(f"\nDétective : Votre réponse est contredite par les preuves.")
+                print(f"{nom_suspect} : {reaction}")
+
+                print("\nUn nouvel indice a été découvert !")
+                print(f"Code : {nouvel_indice.getCode()}")
+
+    print("\nFin de l'interrogatoire.")
+
+from suspect import Suspect
+
+def creer_suspects():
+
+        # création des cinq suspects
+        # chaque suspect possède une position et une salle
+
+        suspects = {
+
+            "securite": {
+                "personnage": Suspect(
+                    "Anas Ennassiri",
+                    "Grand et calme, il garde toujours son talkie-walkie à la ceinture.",
+                    45,
+                    "Chef de la sécurité de nuit",
+                    "J'étais devant mes écrans de surveillance toute la soirée.",
+                    False,
+                    "Il a coupé les caméras à 21h38 et poussé la caisse vers le sous-sol.",
+                    "voleur",
+                    "Chef de la sécurité de nuit. Ce musée est sous ma responsabilité, rien ne m'échappe.",
+                    1,
+
+
+                ),
+                "salle": "local"
+            },
+
+            "restaurateur": {
+                "personnage": Suspect(
+                    "Jeudy Jonathan",
+                    "Il a les mains abîmées par les solvants et un regard très concentré.",
+                    38,
+                    "Restaurateur",
+                    "Je travaillais seul sur la restauration d'une statue, dans la salle des statues.",
+                    False,
+                    "Il a décroché le tableau, l'a caché dans une caisse et a signé un faux bon de transfert.",
+                    "voleur",
+                 "Restaurateur des collections. Je soigne les œuvres, je ne les vole pas.",
+                    1,
+                ),
+                "salle": "galerie"
+            },
+
+            "photographe": {
+                "personnage": Suspect(
+                    "Franck",
+                    "Il garde son appareil photo autour du cou, même en dehors du travail.",
+                    34,
+                    "Photographe",
+                    "Je photographiais la salle des statues pour le catalogue du musée.",
+                    True,
+                    "Ses croix sur le plan marquent les angles morts des caméras, où il prenait des photos interdites.",
+                    "témoin",
+                    "Photographe du musée. Je suis là pour le catalogue, pas pour l'enquête.",
+                    2,
+
+
+                ),
+                "salle": "joconde"
+            },
+
+            "guide": {
+                "personnage": Suspect(
+                    "Ziko Mosawi",
+                    "Souriant et organisé, il connaît chaque salle par cœur.",
+                    29,
+                    "Guide-conférencier",
+                    "J'ai raccompagné mon groupe de visiteurs jusqu'à l'accueil avant l'alarme.",
+                    True,
+                    "Il a entendu des roulettes dans la galerie juste avant l'alarme.",
+                    "témoin",
+                    "Guide-conférencier. Je suis resté avec mon groupe jusqu'à l'alarme.",
+                    0,
+
+                ),
+                "salle": "joconde"
+            },
+
+            "agent": {
+                "personnage": Suspect(
+                    "Souleyman Mahamat Adoum",
+                    "Il évite les regards et tripote nerveusement son badge.",
+                    52,
+                    "Agent d'entretien",
+                    "J'étais dans mon local de rangement, à ranger mon matériel et mes produits.",
+                    False,
+                    "Il fumait en cachette près de la porte de service de la galerie.",
+                    "innocent",
+                    "Agent d'entretien. Je fais mon travail et je ne me mêle de rien.",
+                    3,
+                ),
+
+                "salle": "statues"
+            }
+
+        }
+
+        return suspects
