@@ -1,25 +1,31 @@
 from modeles.personnage import Personnage
 
+#un suspect est un personnage avec un alibi, un secret et un role (voleur, témoin ou innocent)
 class Suspect(Personnage) :
 
     def __init__(self, nom, description, age, profession, alibi,
                  alibi_est_vrai, secret, role, presentation, nervosite) :
         super().__init__(nom, description, age, profession)
+        #tous les attributs sont privés, on passe par les getters et les setters
         self.__alibi = alibi
         self.__alibi_est_vrai = alibi_est_vrai
         self.__secret = secret
         self.setRole(role)
         self.__presentation = presentation
         self.setNervosite(nervosite)
+        #les questions qu'on peut lui poser et ses réactions aux indices (code de l'indice -> réplique)
         self.__questions = []
         self.__reactions = {}
+        #les indices qu'on lui a déjà montrés, comme ça on ne peut pas lui montrer deux fois le même
         self.__indices_confrontes = set()
+        #les indices qui le concernent, on les remplit quand il réagit à un indice
         self.__indices_lies = []
 
     def getAlibi(self) :
         return self.__alibi
 
     def setAlibi(self, alibi) :
+        #tous les attributs sont privés, on passe par les getters et les setters
         self.__alibi = alibi
 
     def getAlibiEstVrai(self) :
@@ -37,6 +43,7 @@ class Suspect(Personnage) :
     def getRole(self) :
         return self.__role
 
+    #on vérifie que le role est bien un des trois possibles
     def setRole(self, role) :
         if role not in ["voleur", "témoin", "innocent"] :
             raise ValueError("Rôle invalide : " + str(role))
@@ -51,6 +58,7 @@ class Suspect(Personnage) :
     def getNervosite(self) :
         return self.__nervosite
 
+    #la nervosité va de 0 à 5, sinon erreur
     def setNervosite(self, nervosite) :
         if nervosite < 0 or nervosite > 5 :
             raise ValueError("La nervosité doit être entre 0 et 5")
@@ -80,19 +88,24 @@ class Suspect(Personnage) :
     def setIndicesLies(self, indices_lies) :
         self.__indices_lies = indices_lies
 
+    #phrase qu'il dit quand on lui parle pour la première fois
     def se_presenter(self) :
         return self.getNom() + " : " + self.__presentation
 
+    #vrai seulement si c'est un des deux voleurs
     def est_coupable(self) :
         return self.__role == "voleur"
 
+    #ajoute une question à sa liste
     def ajouter_question(self, question) :
         self.__questions.append(question)
 
+    #quand on lui montre l'indice qui a ce code, il répond cette réplique
     def ajouter_reaction(self, code, replique) :
         self.__reactions[code] = replique
 
     
+    #on garde que les questions pas encore posées, et dont l'indice requis a déjà été trouvé (ou qui n'en demandent pas)
     def questions_disponibles(self, codes_connus) :
         disponibles = []
         for question in self.__questions :
@@ -101,10 +114,15 @@ class Suspect(Personnage) :
              if requis is None or requis in codes_connus :
                 disponibles.append(question)
         return disponibles
+    #on marque la question comme posée et on renvoie sa réponse
     def repondre(self, question) :
         question.deja_posee=True
         return question.reponse
 
+    #quand on lui montre un indice :
+    #- déjà montré -> il le dit
+    #- il a une réaction pour cet indice -> sa nervosité monte de 1 (5 maximum) et on lie l'indice à lui
+    #- sinon -> il ne sait pas de quoi on parle
     def reagir(self, indice) :
         code = indice.getCode()
         if code in self.__indices_confrontes :
@@ -117,10 +135,12 @@ class Suspect(Personnage) :
             return self.__reactions[code]
         return "Cela ne me dit rien."
 
+    #on ajoute l'indice à sa liste seulement s'il n'y est pas déjà
     def lier_indice(self, indice) :
         if indice not in self.__indices_lies :
             self.__indices_lies.append(indice)
 
+    #résumé du suspect pour l'afficher, sans le rôle ni le secret pour ne pas donner la réponse au joueur
     def fiche(self) :
         texte = "Nom : " + self.getNom() + "\n"
         texte = texte + "Âge : " + str(self.getAge()) + " ans\n"
