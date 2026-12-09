@@ -44,7 +44,7 @@ class Jeu:
         pygame.display.set_caption(self.nom)  # le nom du jeu dans la barre de la fenêtre
 
         # les images (après la fenêtre, à cause de .convert())
-        self.image_fond = pygame.image.load(self.chemin("images", "menu.png")).convert()  #ANAS : chemin complet
+        self.image_fond = pygame.image.load(self.chemin("images", "menu.jpg")).convert()  #ANAS : chemin complet
         self.image_fond = pygame.transform.scale(self.image_fond, (self.largeur, self.hauteur))
         self.image_intro = self.image_fond
         self.image_intro = pygame.transform.scale(self.image_intro, (self.largeur, self.hauteur))
