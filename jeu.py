@@ -48,7 +48,7 @@ class Jeu:
         pygame.display.set_caption(self.nom)  # le nom du jeu dans la barre de la fenêtre
 
         # les images (après la fenêtre, à cause de .convert())
-        self.image_fond = pygame.image.load(self.chemin("images", "menu.png")).convert()  #ANAS : chemin complet
+        self.image_fond = pygame.image.load(self.chemin("images", "menu.jpg")).convert()  #ANAS : chemin complet
         self.image_fond = pygame.transform.scale(self.image_fond, (self.largeur, self.hauteur))
         self.image_intro = self.image_fond
         self.image_intro = pygame.transform.scale(self.image_intro, (self.largeur, self.hauteur))
@@ -119,28 +119,28 @@ class Jeu:
             "joconde":Lieu(
                 "Salle de la Joconde",
                 "Le cadre vide nous montre que la tableau a été volé",
-                self.chemin("images", "salles", "joconde.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "joconde.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
             "galerie":Lieu(
                 "Gallerie d'art",
                 "Une galerie avec plusieurs peintures ",
-                self.chemin("images", "salles", "galerie.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "galerie.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
             "statues":Lieu(
                 "Salles des statues",
                 "on y trouve dans ce lieu bien des sculptures",
-                self.chemin("images", "salles", "statues.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "statues.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
             "local":Lieu(
                 "Local technique",
                 "on y retrouve tout le materiel electrique",
-                self.chemin("images", "salles", "local.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "local.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             )
