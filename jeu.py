@@ -110,7 +110,7 @@ class Jeu:
             "joconde":Lieu(
                 "Salle de la Joconde",
                 "Le cadre vide nous montre que la tableau a été volé",
-                self.chemin("images", "salles", "joconde.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "joconde.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
@@ -118,7 +118,7 @@ class Jeu:
             "galerie":Lieu(
                 "Gallerie d'art",
                 "Une galerie avec plusieurs peintures ",
-                self.chemin("images", "salles", "galerie.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "galerie.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
@@ -126,7 +126,7 @@ class Jeu:
             "statues":Lieu(
                 "Salles des statues",
                 "on y trouve dans ce lieu bien des sculptures",
-                self.chemin("images", "salles", "statues.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "statues.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             ),
@@ -134,7 +134,7 @@ class Jeu:
             "local":Lieu(
                 "Local technique",
                 "on y retrouve tout le materiel electrique",
-                self.chemin("images", "salles", "local.png"),  #ANAS : chemin complet
+                self.chemin("images", "salles", "local.jpg"),  #ANAS : chemin complet
                 self.largeur,
                 self.hauteur
             )
