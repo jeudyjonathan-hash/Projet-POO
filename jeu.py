@@ -1,3 +1,4 @@
+
 #-----------ANAS-----------
 import os
 import math
@@ -13,6 +14,15 @@ from detective import Detective
 #-----------ANAS-----------
 #les indices du jeu (fichier donnees_indices.py)
 from donnees_indices import creer_indices
+#---------- Yanis : Début ----------
+# Importation des fonctions d'initialisation des interrogatoires
+from initialisation import (
+    creer_suspects,
+    creer_questions,
+    creer_reactions,
+    creer_interrogatoires
+)
+#---------- Yanis : Fin ----------
 #-----------FIN ANAS-----------
 
 class Jeu:
@@ -180,7 +190,7 @@ class Jeu:
 
         #associe la salle au personnage 
         personnages={
-            "Franck":("joconde","Franck","images/suspects/franck.png",(300,300)),
+            "franck":("joconde","Franck","images/suspects/franck.png",(300,300)),
             "Jonathan":("galerie","Jonathan","images/suspects/jonathan.png",(300,300)),
             "Anas":("local","Anas","images/suspects/anas.png",(300,300)),
             "Souleyman":("statues","Souleyman","images/suspects/souleyman.png",(300,300)),
@@ -212,6 +222,41 @@ class Jeu:
         #les 12 indices du jeu (les indices trouvés vont dans self.detective.carnet_indices)
         self.indices = creer_indices()
 
+        # ---------- Yanis : Début ----------
+
+        # Création des suspects logiques utilisés pendant les interrogatoires
+        self.suspects = creer_suspects()
+
+        # Association des questions à chaque suspect
+        creer_questions(self.suspects)
+
+        # Initialisation des réactions des suspects
+        creer_reactions(self.suspects)
+
+        # Création des interrogatoires liés au détective et aux indices
+        self.interrogatoires = creer_interrogatoires(
+            self.suspects,
+            self.detective,
+            self.indices
+        )
+
+        # Correspondance entre les personnages affichés et les suspects logiques
+        self.correspondance_suspects = {
+            "franck": "photographe",
+            "Jonathan": "restaurateur",
+            "Anas": "securite",
+            "Souleyman": "agent",
+            "Ziko": "guide"
+        }
+
+        # Informations sur l'interrogatoire en cours
+        self.suspect_actif = None
+        self.interrogatoire_actif = None
+        self.questions_affichees = []
+        self.mode_interrogatoire = "questions"
+        self.message_interrogatoire = ""
+
+        # ---------- Yanis : Fin ----------
         #nom de chaque salle, tel qu'écrit dans les indices
         self.noms_lieux = {
             "joconde": "Salle de la Joconde",
@@ -253,60 +298,99 @@ class Jeu:
 #-------------------------JONATHAN-----------------------------
 
 
+
+
     def gerer_evenements(self):
         for event in pygame.event.get():
+
             if event.type == pygame.QUIT:
                 self.en_cours = False
+
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                # les clics sur les buttons marchent seulement dans le menu
+                # Les clics sur les boutons marchent seulement dans le menu
                 if self.etat == "menu":
                     if self.button1.collidepoint(event.pos):
                         self.etat = "intro"
-                        self.compteur_intro = 0  # l'intro recommence au début
+                        self.compteur_intro = 0
                     elif self.button2.collidepoint(event.pos):
                         self.en_cours = False
+
             elif event.type == pygame.KEYDOWN:
-                # les touches marchent seulement pendant l'intro
+
                 if self.etat == "intro":
                     if event.key == pygame.K_ESCAPE:
-                        self.etat = "jeu"  # Échap : passer l'intro
+                        self.etat = "jeu"
                         self.compteur_intro = 0
+
                     elif event.key == pygame.K_RETURN:
-                        # Entrée : passer à l'écran de texte suivant
                         numero_actuel = self.compteur_intro // self.duree_ecran
+
                         if numero_actuel >= len(self.textes_intro) - 1:
-                            self.etat = "jeu"  # on était sur le dernier écran
+                            self.etat = "jeu"
                             self.compteur_intro = 0
                         else:
                             self.compteur_intro = (numero_actuel + 1) * self.duree_ecran
-                
-                elif self.etat =="jeu":
-                    #la touche c ouvre et ferme le panneau 
+
+                elif self.etat == "jeu":
+
+                    #---------- Yanis : Début ----------
+                    # Gestion des touches pendant l'exploration
+
                     if event.key == pygame.K_c:
-                        self.carnet_ouvert=not self.carnet_ouvert
-                    #on change de salle que quand le carnet est ferme
-                    elif event.key== pygame.K_a and not self.carnet_ouvert:
+                        self.carnet_ouvert = not self.carnet_ouvert
+
+                    elif event.key == pygame.K_a and not self.carnet_ouvert:
                         self.changer_de_salle()
-                    #-----------ANAS-----------
-                    #touche f : fouiller la salle (carnet fermé)
+
                     elif event.key == pygame.K_f and not self.carnet_ouvert:
                         self.fouiller()
-                    #touche h : montrer les emplacements des indices (pour les régler)
+
                     elif event.key == pygame.K_h:
                         self.afficher_positions = not self.afficher_positions
-                    #-----------FIN ANAS-----------
 
-                #-----------ANAS-----------
-                #quand un indice est affiché : Entrée, Espace ou Échap pour continuer
-                elif self.etat == "indice":
-                    if event.key == pygame.K_RETURN or event.key == pygame.K_SPACE or event.key == pygame.K_ESCAPE:
+                    elif event.key == pygame.K_e and not self.carnet_ouvert:
+                        self.ouvrir_interrogatoire()
+
+                    #---------- Yanis : Fin ----------
+
+                elif self.etat == "interrogatoire":
+
+                    #---------- Yanis : Début ----------
+                    # Gestion des touches pendant un interrogatoire
+
+                    if event.key == pygame.K_ESCAPE:
                         self.etat = "jeu"
-                #-----------FIN ANAS-----------
+                        self.suspect_actif = None
+                        self.interrogatoire_actif = None
 
-                    
+                    elif event.key == pygame.K_RETURN:
+                        if self.mode_interrogatoire in ("reponse", "reaction"):
+                            self.mode_interrogatoire = "questions"
+                            self.actualiser_questions()
 
+                    elif event.key == pygame.K_v:
+                        self.afficher_confrontations()
 
-                     
+                    elif event.key in (
+                        pygame.K_1, pygame.K_2, pygame.K_3,
+                        pygame.K_4, pygame.K_5, pygame.K_6
+                    ):
+                        numero = event.key - pygame.K_1
+                        self.choisir_question(numero)
+
+                    #---------- Yanis : Fin ----------
+
+                elif self.etat == "indice":
+
+                    #-----------ANAS-----------
+                    # Entrée, Espace ou Échap pour continuer
+                    if event.key in (
+                        pygame.K_RETURN,
+                        pygame.K_SPACE,
+                        pygame.K_ESCAPE
+                    ):
+                        self.etat = "jeu"
+                    #-----------FIN ANAS-----------
 
 
 
@@ -447,6 +531,11 @@ class Jeu:
             self.dessiner_intro()
         elif self.etat == "jeu":
             self.dessiner_jeu()
+        # ---------- Yanis : Début ----------
+        elif self.etat == "interrogatoire":
+            self.dessiner_jeu()
+            self.dessiner_interrogatoire()
+        # ---------- Yanis : Fin ----------
         #-----------ANAS-----------
         elif self.etat == "indice":
             self.dessiner_jeu()
@@ -578,9 +667,15 @@ class Jeu:
                     self.ecran.blit(texte, (position[0] - 12, position[1] - 8))
 
         #indication des touches
-        aide = "F : fouiller   A : changer de salle   C : carnet   Indices : " + str(len(self.detective.carnet_indices)) + "/" + str(len(self.indices))
-        self.ecran.blit(self.police_petite.render(aide, True, (255, 255, 255)), (20, 16))
-
+        # ---------- Yanis : Début ----------
+        # Affichage des commandes principales du jeu
+        aide = (
+                "F : fouiller   E : interroger   A : changer de salle   "
+                "C : carnet   Indices : "
+                + str(len(self.detective.carnet_indices))
+                + "/" + str(len(self.indices))
+        )
+        # ---------- Yanis : Fin ----------
         #message de fouille
         if self.compteur_message > 0:
             fond = pygame.Surface((self.largeur - 80, 90))
@@ -765,6 +860,188 @@ class Jeu:
 
     #-----------FIN ANAS-----------
 
+    # ---------- Yanis : Début ----------
+
+    def ouvrir_interrogatoire(self):
+        # Recherche du personnage le plus proche du détective
+        rect_detective = self.detective.image.get_rect(
+            topleft=(self.detective.x, self.detective.y)
+        )
+
+        centre_detective = rect_detective.center
+        personnage_proche = None
+        distance_min = float("inf")
+
+        for nom, informations in self.suspects_visuels.items():
+
+            # On ignore les personnages qui ne sont pas dans la salle actuelle
+            if informations["salle"] != self.cle_salle_actuelle():
+                continue
+
+            image = informations["image"]
+            position = informations["position"]
+            rect_personnage = image.get_rect(topleft=position)
+
+            centre_personnage = rect_personnage.center
+
+            distance = math.dist(centre_detective, centre_personnage)
+
+            if distance < distance_min:
+                distance_min = distance
+                personnage_proche = nom
+
+        # Le personnage doit être suffisamment proche
+        if personnage_proche is None or distance_min > 130:
+            self.afficher_message(
+                "Approchez-vous d'un personnage pour l'interroger."
+            )
+            return
+
+        # Récupération du suspect logique correspondant au personnage visible
+        cle_suspect = self.correspondance_suspects[personnage_proche]
+
+        self.suspect_actif = personnage_proche
+        self.interrogatoire_actif = self.interrogatoires[cle_suspect]
+
+        self.mode_interrogatoire = "questions"
+        self.actualiser_questions()
+        self.etat = "interrogatoire"
+
+    def actualiser_questions(self):
+        # Récupération des questions disponibles pour le suspect actuel
+        self.questions_affichees = (
+            self.interrogatoire_actif.questions_disponibles()
+        )
+
+    def afficher_confrontations(self):
+        # Récupération des questions pouvant être confrontées avec les indices
+        confrontations = (
+            self.interrogatoire_actif.confrontations_disponibles()
+        )
+
+        if confrontations:
+            self.questions_affichees = confrontations
+            self.mode_interrogatoire = "confrontations"
+            self.message_interrogatoire = (
+                "Choisissez une question à confronter :"
+            )
+        else:
+            self.message_interrogatoire = (
+                "Aucune confrontation n'est disponible pour le moment."
+            )
+            self.mode_interrogatoire = "reaction"
+
+    def choisir_question(self, numero):
+        # Vérification du numéro choisi
+        if numero >= len(self.questions_affichees):
+            return
+
+        question = self.questions_affichees[numero]
+
+        if self.mode_interrogatoire == "questions":
+
+            # Poser la question et récupérer la réponse du suspect
+            reponse = self.interrogatoire_actif.poser_question(question)
+
+            self.message_interrogatoire = reponse
+            self.mode_interrogatoire = "reponse"
+
+            # Mise à jour des questions après la réponse
+            self.actualiser_questions()
+
+        elif self.mode_interrogatoire == "confrontations":
+
+            # Confronter le suspect avec l'indice correspondant
+            reaction, indice = self.interrogatoire_actif.confronter(question)
+
+            self.message_interrogatoire = (
+                    reaction + "\n\n"
+                    + "Nouvel indice découvert : "
+                    + indice.getCode()
+            )
+
+            self.mode_interrogatoire = "reaction"
+            self.actualiser_questions()
+
+    def dessiner_interrogatoire(self):
+        # Voile sombre derrière la fenêtre de dialogue
+        voile = pygame.Surface((self.largeur, self.hauteur))
+        voile.fill((0, 0, 0))
+        voile.set_alpha(150)
+        self.ecran.blit(voile, (0, 0))
+
+        # Fenêtre principale du dialogue
+        panneau = pygame.Rect(90, 300, self.largeur - 180, 340)
+
+        pygame.draw.rect(self.ecran, (30, 25, 20), panneau)
+        pygame.draw.rect(self.ecran, (255, 220, 0), panneau, 3)
+
+        # Nom du personnage interrogé
+        titre = self.police.render(
+            "Interrogatoire : " + self.suspect_actif,
+            True,
+            (255, 220, 0)
+        )
+        self.ecran.blit(titre, (panneau.x + 25, panneau.y + 20))
+
+        if self.mode_interrogatoire in ("reponse", "reaction"):
+
+            # Affichage de la réponse ou de la réaction du suspect
+            lignes = self.decouper(
+                self.message_interrogatoire,
+                self.police_petite,
+                panneau.width - 50
+            )
+
+            for i, ligne in enumerate(lignes):
+                texte = self.police_petite.render(
+                    ligne, True, (255, 255, 255)
+                )
+                self.ecran.blit(
+                    texte,
+                    (panneau.x + 25, panneau.y + 90 + i * 27)
+                )
+
+            aide = "Entrée : continuer"
+
+        else:
+
+            # Affichage des questions disponibles
+            texte = self.police_petite.render(
+                self.message_interrogatoire
+                if self.mode_interrogatoire == "confrontations"
+                else "Choisissez une question :",
+                True,
+                (220, 220, 220)
+            )
+            self.ecran.blit(texte, (panneau.x + 25, panneau.y + 75))
+
+            for i, question in enumerate(self.questions_affichees[:6]):
+                ligne = f"{i + 1} - {question.texte}"
+
+                texte = self.police_petite.render(
+                    ligne, True, (255, 255, 255)
+                )
+                self.ecran.blit(
+                    texte,
+                    (panneau.x + 25, panneau.y + 115 + i * 30)
+                )
+
+            aide = "V : confrontations   Échap : quitter"
+
+        texte_aide = self.police_petite.render(
+            aide, True, (180, 180, 180)
+        )
+
+        self.ecran.blit(
+            texte_aide,
+            (
+                panneau.right - texte_aide.get_width() - 25,
+                panneau.bottom - 35
+            )
+        )
+
+    # ---------- Yanis : Fin ----------
     def lancer(self):
         while self.en_cours:
             self.gerer_evenements()
