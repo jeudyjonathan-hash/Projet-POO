@@ -1,4 +1,3 @@
-
 #-----------ANAS-----------
 import os
 import math
@@ -24,6 +23,11 @@ from initialisation import (
 )
 #---------- Yanis : Fin ----------
 #-----------FIN ANAS-----------
+
+#-----------ENQUETE-----------
+#l'enquête : les coupables et la vérification de la victoire
+from enquete import Enquete
+#-----------FIN ENQUETE-----------
 
 class Jeu:
 
@@ -53,6 +57,7 @@ class Jeu:
         self.police = pygame.font.SysFont(None, 40)
         self.police_intro = pygame.font.SysFont(None, 36)
         self.police_petite = pygame.font.SysFont(None, 24)
+        self.police_titre = pygame.font.SysFont(None, 72)  # pour l'écran de fin
 
         # l'état du jeu
         self.etat = "menu"
@@ -108,7 +113,6 @@ class Jeu:
         self.button1 = pygame.Rect(x, y, largeur_button, hauteur_button)
         self.button2 = pygame.Rect(x, y + hauteur_button + 20, largeur_button, hauteur_button)
 
-
         #-----------------JONATHAN----------------------
         #création des quatres salles 
         self.Lieu={
@@ -119,7 +123,6 @@ class Jeu:
                 self.largeur,
                 self.hauteur
             ),
-
             "galerie":Lieu(
                 "Gallerie d'art",
                 "Une galerie avec plusieurs peintures ",
@@ -127,7 +130,6 @@ class Jeu:
                 self.largeur,
                 self.hauteur
             ),
-
             "statues":Lieu(
                 "Salles des statues",
                 "on y trouve dans ce lieu bien des sculptures",
@@ -135,7 +137,6 @@ class Jeu:
                 self.largeur,
                 self.hauteur
             ),
-
             "local":Lieu(
                 "Local technique",
                 "on y retrouve tout le materiel electrique",
@@ -143,26 +144,23 @@ class Jeu:
                 self.largeur,
                 self.hauteur
             )
-            
         }
 
         #on va ajouter une zone de passage
         #la zone du bas utilise par toutes les salles 
-       
         self.passage_bas = pygame.Rect(
             self.largeur//2-60,
             self.hauteur-100,
             120,
             100
         )
-        
+
         #zone de droite utilise par la galerie 
         self.passage_droite=pygame.Rect(
             self.largeur-100,
             self.hauteur//2-60,
             100,
             120
-
         )
 
         #zone de gauche utilise par la galerie 
@@ -172,9 +170,6 @@ class Jeu:
             100,
             120
         )
-
-
-        
 
         #selectionne une sale parmi celles du dictionnaires self.Lieu 
         self.lieu_actuel= self.Lieu["joconde"]
@@ -186,7 +181,7 @@ class Jeu:
             400,
             "Un detective en quête de vérité",
             27
-                    )
+        )
 
         #associe la salle au personnage 
         personnages={
@@ -195,7 +190,6 @@ class Jeu:
             "Anas":("local","Anas","images/suspects/anas.png",(300,300)),
             "Souleyman":("statues","Souleyman","images/suspects/souleyman.png",(300,300)),
             "Ziko":("joconde","Ziko","images/suspects/ziko.png",(650,300))
-
         }
 
         #on garde les infos necessaires à l'affichage des suspects
@@ -215,7 +209,18 @@ class Jeu:
                 "position":position
             }
 
-
+        #-----------ENQUETE-----------
+        #l'enquête : les suspects qu'on peut accuser et les deux vrais coupables
+        #(pour changer les coupables, modifie seulement cette liste)
+        self.enquete = Enquete(
+            "Le vol de la Joconde",
+            list(self.suspects_visuels.keys()),
+            ["Anas", "Jonathan"]
+        )
+        self.accuses = []               # les suspects cochés par le joueur
+        self.selection_accusation = 0   # la position du curseur dans la liste
+        self.victoire = False
+        #-----------FIN ENQUETE-----------
 
         #-----------ANAS----------- (indices)
 
@@ -297,9 +302,6 @@ class Jeu:
 
 #-------------------------JONATHAN-----------------------------
 
-
-
-
     def gerer_evenements(self):
         for event in pygame.event.get():
 
@@ -310,6 +312,9 @@ class Jeu:
                 # Les clics sur les boutons marchent seulement dans le menu
                 if self.etat == "menu":
                     if self.button1.collidepoint(event.pos):
+                        #-----------ENQUETE-----------
+                        self.nouvelle_partie()  # on repart de zéro à chaque partie
+                        #-----------FIN ENQUETE-----------
                         self.etat = "intro"
                         self.compteur_intro = 0
                     elif self.button2.collidepoint(event.pos):
@@ -353,6 +358,14 @@ class Jeu:
 
                     #---------- Yanis : Fin ----------
 
+                    #-----------ENQUETE-----------
+                    #touche v : accuser les deux coupables (carnet fermé)
+                    elif event.key == pygame.K_v and not self.carnet_ouvert:
+                        self.accuses = []
+                        self.selection_accusation = 0
+                        self.etat = "accusation"
+                    #-----------FIN ENQUETE-----------
+
                 elif self.etat == "interrogatoire":
 
                     #---------- Yanis : Début ----------
@@ -392,8 +405,33 @@ class Jeu:
                         self.etat = "jeu"
                     #-----------FIN ANAS-----------
 
+                #-----------ENQUETE-----------
+                elif self.etat == "accusation":
+                    cles = self.enquete.suspects
+                    if event.key == pygame.K_UP:
+                        self.selection_accusation = (self.selection_accusation - 1) % len(cles)
+                    elif event.key == pygame.K_DOWN:
+                        self.selection_accusation = (self.selection_accusation + 1) % len(cles)
+                    elif event.key == pygame.K_SPACE:
+                        # cocher ou décocher (2 maximum)
+                        choisi = cles[self.selection_accusation]
+                        if choisi in self.accuses:
+                            self.accuses.remove(choisi)
+                        elif len(self.accuses) < 2:
+                            self.accuses.append(choisi)
+                    elif event.key == pygame.K_RETURN:
+                        # on accuse seulement si exactement 2 suspects sont cochés
+                        if len(self.accuses) == 2:
+                            self.victoire = self.enquete.verifier_coupables(self.accuses)
+                            self.etat = "fin"
+                    elif event.key == pygame.K_ESCAPE:
+                        self.etat = "jeu"
 
-
+                elif self.etat == "fin":
+                    # Entrée : retour au menu
+                    if event.key == pygame.K_RETURN:
+                        self.etat = "menu"
+                #-----------FIN ENQUETE-----------
 
     def mettre_a_jour(self):
         # pendant l'intro, le compteur compte les images (60 par seconde)
@@ -415,7 +453,7 @@ class Jeu:
             if self.attente_fouille > 0:
                 self.attente_fouille -= 1
             #-----------FIN ANAS-----------
-        
+
             #recupere les touches sur lesquels on appuie 
             touches=pygame.key.get_pressed()
 
@@ -428,13 +466,13 @@ class Jeu:
                 dx -= 1
             if touches[pygame.K_RIGHT]:
                 dx += 1
-        
+
             #deplacement vers la haut et le bas
             if touches[pygame.K_UP]:
                 dy -= 1
             if touches[pygame.K_DOWN]:
                 dy += 1
-        
+
             #met à jour la position du detective
             self.detective.deplacer(dx,dy)
 
@@ -458,22 +496,18 @@ class Jeu:
             if self.detective.y> self.hauteur- hauteur_detective:
                 self.detective.y= self.hauteur - hauteur_detective
 
-
     def changer_de_salle(self):
         #on met un rectangle à la position du detective 
         rect_detective=self.detective.image.get_rect(
             topleft=(self.detective.x, self.detective.y))
 
-
         #aucune destination est prise tant qu'on ne touche pas une porte 
-        destination = None 
-        
+        destination = None
 
         #depuis la Joconde, la porte du bas mène à la galerie 
         if self.lieu_actuel is self.Lieu["joconde"]:
             if rect_detective.colliderect(self.passage_bas):
                 destination= "galerie"
-
 
         #la galerie possède 3 sorties
         elif self.lieu_actuel is self.Lieu["galerie"]:
@@ -484,7 +518,7 @@ class Jeu:
             #Porte de droite: salle des statues 
             elif rect_detective.colliderect(self.passage_droite):
                 destination="statues"
-                
+
             #porte de gauche: salle technique 
             elif rect_detective.colliderect(self.passage_gauche):
                 destination="local"
@@ -503,23 +537,17 @@ class Jeu:
         if destination is not None:
             self.lieu_actuel=self.Lieu[destination]
 
-
-
             #on centre le detective horizontalement dans la salle 
             self.detective.x=(
                 self.largeur - self.detective.image.get_width()
-             )//2
+            )//2
 
             #on met ses pied au dessus de la zone de passsage
             self.detective.y=(
                 self.hauteur - self.detective.image.get_height()
             )//2
 
-
-
-
         #-----------------JONATHAN--------------------------
-
 
     def dessiner(self):
         self.ecran.blit(self.image_fond, (0, 0))  # le fond
@@ -541,6 +569,13 @@ class Jeu:
             self.dessiner_jeu()
             self.dessiner_indice()
         #-----------FIN ANAS-----------
+        #-----------ENQUETE-----------
+        elif self.etat == "accusation":
+            self.dessiner_jeu()
+            self.dessiner_accusation()
+        elif self.etat == "fin":
+            self.dessiner_fin()
+        #-----------FIN ENQUETE-----------
 
     def dessiner_menu(self):
         # position de la souris et couleurs des buttons (normale ou survol)
@@ -631,8 +666,6 @@ class Jeu:
             3
         )
 
-
-
         #les portes à droites et à gauche n'existent que dans la galerie 
         if self.lieu_actuel is self.Lieu["galerie"]:
 
@@ -671,11 +704,12 @@ class Jeu:
         # Affichage des commandes principales du jeu
         aide = (
                 "F : fouiller   E : interroger   A : changer de salle   "
-                "C : carnet   Indices : "
+                "C : carnet   V : accuser   Indices : "
                 + str(len(self.detective.carnet_indices))
                 + "/" + str(len(self.indices))
         )
         # ---------- Yanis : Fin ----------
+        self.ecran.blit(self.police_petite.render(aide, True, (255, 255, 255)), (20, 16))
         #message de fouille
         if self.compteur_message > 0:
             fond = pygame.Surface((self.largeur - 80, 90))
@@ -688,7 +722,7 @@ class Jeu:
                 surface = self.police_petite.render(lignes[i], True, (255, 255, 255))
                 self.ecran.blit(surface, (55, self.hauteur - 115 + i * 26))
         #-----------FIN ANAS-----------
-    
+
         #Dessine le panneau par dessus le décor et le detective 
         if self.carnet_ouvert:
             #cree un panneau clair avec une bordure sombre 
@@ -700,7 +734,7 @@ class Jeu:
             if not self.detective.carnet_indices:
                 texte=self.police_petite.render(
                     "Aucun indice découvert",True,(40,30,20)
-                ) 
+                )
                 self.ecran.blit(texte,(180,190))
 
             else:
@@ -716,7 +750,6 @@ class Jeu:
 
                     #on descend pour afficher l'indice suivant 
                     y+=40
- 
 
     #---------------------JONATHAN----------------------------
 
@@ -1042,6 +1075,113 @@ class Jeu:
         )
 
     # ---------- Yanis : Fin ----------
+
+    #-----------ENQUETE-----------
+
+    def nouvelle_partie(self):
+        # remet tout à zéro avant une nouvelle partie
+        self.indices = creer_indices()
+        self.detective.carnet_indices = []
+        self.detective.x = 450
+        self.detective.y = 400
+        self.lieu_actuel = self.Lieu["joconde"]
+        self.carnet_ouvert = False
+        self.message_jeu = ""
+        self.compteur_message = 0
+        self.attente_fouille = 0
+        self.indice_affiche = None
+        self.accuses = []
+        self.selection_accusation = 0
+        self.victoire = False
+
+        # FUSION : recrée les interrogatoires avec les nouveaux indices.
+        # Sans cela, ils conserveraient les indices de la partie précédente.
+        self.suspects = creer_suspects()
+        creer_questions(self.suspects)
+        creer_reactions(self.suspects)
+        self.interrogatoires = creer_interrogatoires(
+            self.suspects,
+            self.detective,
+            self.indices
+        )
+        self.suspect_actif = None
+        self.interrogatoire_actif = None
+        self.questions_affichees = []
+        self.mode_interrogatoire = "questions"
+        self.message_interrogatoire = ""
+
+    def dessiner_accusation(self):
+        # voile sombre sur la salle
+        self.ecran.blit(self.voile, (0, 0))
+
+        # le cadre
+        x = 160
+        y = 110
+        largeur = self.largeur - 320
+        hauteur = 480
+        fond = pygame.Surface((largeur, hauteur))
+        fond.fill((25, 20, 15))
+        self.ecran.blit(fond, (x, y))
+        pygame.draw.rect(self.ecran, (255, 220, 0), (x, y, largeur, hauteur), 3)
+
+        titre = self.police.render("Désignez les deux coupables", True, (255, 220, 0))
+        self.ecran.blit(titre, (x + 25, y + 20))
+
+        # la liste des suspects : [X] si coché, jaune si c'est la ligne du curseur
+        for i in range(len(self.enquete.suspects)):
+            cle = self.enquete.suspects[i]
+            nom = self.suspects_visuels[cle]["nom"]
+            if cle in self.accuses:
+                case = "[X] "
+            else:
+                case = "[ ] "
+            if i == self.selection_accusation:
+                couleur = (255, 220, 0)
+            else:
+                couleur = (255, 255, 255)
+            texte = self.police.render(case + nom, True, couleur)
+            self.ecran.blit(texte, (x + 60, y + 90 + i * 55))
+
+        compteur = self.police_petite.render(str(len(self.accuses)) + " / 2 choisis", True, (200, 200, 200))
+        self.ecran.blit(compteur, (x + 25, y + hauteur - 70))
+        aide = self.police_petite.render("Espace : cocher   Entrée : accuser   Échap : retour", True, (180, 180, 180))
+        self.ecran.blit(aide, (x + 25, y + hauteur - 40))
+
+    def dessiner_fin(self):
+        # voile sombre sur le fond
+        self.ecran.blit(self.voile, (0, 0))
+
+        if self.victoire:
+            titre = self.police_titre.render("AFFAIRE RÉSOLUE !", True, (80, 200, 100))
+            message = "Vous avez démasqué les deux coupables."
+        else:
+            titre = self.police_titre.render("ÉCHEC DE L'ENQUÊTE", True, (220, 70, 70))
+            message = "Vous avez accusé des innocents. Les coupables s'échappent."
+        self.ecran.blit(titre, titre.get_rect(center=(self.largeur // 2, 200)))
+
+        texte = self.police.render(message, True, (255, 255, 255))
+        self.ecran.blit(texte, texte.get_rect(center=(self.largeur // 2, 300)))
+
+        # les noms des suspects accusés
+        noms = []
+        for cle in self.accuses:
+            noms.append(self.suspects_visuels[cle]["nom"])
+        accuses = self.police_petite.render("Vous avez accusé : " + ", ".join(noms), True, (200, 200, 200))
+        self.ecran.blit(accuses, accuses.get_rect(center=(self.largeur // 2, 360)))
+
+        # en cas d'échec, on révèle les vrais coupables
+        if not self.victoire:
+            vrais = []
+            for cle in self.enquete.coupables:
+                vrais.append(self.suspects_visuels[cle]["nom"])
+            reponse = self.police_petite.render("Les vrais coupables étaient : " + ", ".join(vrais), True, (255, 220, 0))
+            self.ecran.blit(reponse, reponse.get_rect(center=(self.largeur // 2, 400)))
+
+        aide = self.police_petite.render("Entrée : retour au menu", True, (180, 180, 180))
+        self.ecran.blit(aide, aide.get_rect(center=(self.largeur // 2, self.hauteur - 40)))
+
+    #-----------FIN ENQUETE-----------
+
     def lancer(self):
         while self.en_cours:
             self.gerer_evenements()
